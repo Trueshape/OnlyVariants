@@ -38,7 +38,7 @@ Da terminale (se hai già Node):
 
 ```bash
 npm install --legacy-peer-deps
-npm run dev            # http://localhost:5173
+npm run dev            # http://localhost:5181
 ```
 
 `npm run dev` esegue prima `scripts/predev.js`, che rigenera i dati dal

@@ -9,11 +9,11 @@ import { toKebabCase, toDisplayName } from './lib/names.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const APP_ORIGIN = 'https://snapcomplete-app.pages.dev';
+const APP_ORIGIN = 'https://snapcomplete.com';
 const VARIANTS_PAGE = 'https://snapcomplete.com/collect/variants';
 // Last-known good bundle URL - only used if we can't discover the current
 // one. The hash changes every time snapcomplete redeploys.
-const FALLBACK_BUNDLE_URL = `${APP_ORIGIN}/assets/variants.json-Cpgvu77z.js`;
+const FALLBACK_BUNDLE_URL = `${APP_ORIGIN}/assets/variants.json-4xHO6x2V.js`;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36';
 
 const RAW_PATH = path.join(__dirname, '../bundle-raw.js');
@@ -36,15 +36,13 @@ async function fetchText(url) {
 async function discoverBundleUrl() {
   try {
     const html = await fetchText(VARIANTS_PAGE);
+    // The page references its chunks as relative /assets/... paths.
     const chunks = [
-      ...new Set(
-        [...html.matchAll(/snapcomplete-app\.pages\.dev(\/assets\/[A-Za-z0-9._-]+\.js)/g)].map(
-          (m) => m[1]
-        )
-      ),
+      ...new Set([...html.matchAll(/(\/assets\/[A-Za-z0-9._-]+\.js)/g)].map((m) => m[1])),
     ];
-    // the entry chunk (index-*.js) is the most likely to reference it
-    chunks.sort((a, b) => (a.includes('/index-') ? -1 : 0) - (b.includes('/index-') ? -1 : 0));
+    // the shell/entry/prefetch chunks are the most likely to reference it
+    const likely = (p) => /\/(index-|app-shell|routePrefetch)/.test(p);
+    chunks.sort((a, b) => Number(likely(b)) - Number(likely(a)));
     for (const chunkPath of chunks) {
       const js = await fetchText(APP_ORIGIN + chunkPath);
       const hit = js.match(/variants\.json-[A-Za-z0-9._-]+\.js/);

@@ -21,7 +21,7 @@ echo Per chiudere il server, chiudi questa finestra.
 echo.
 
 REM Apre il browser dopo una breve attesa, mentre il server si avvia
-start "" cmd /c "timeout /t 4 /nobreak >nul & start "" http://localhost:5173"
+start "" cmd /c "timeout /t 4 /nobreak >nul & start "" http://localhost:5181"
 
 call npm run dev
 
