@@ -1,11 +1,12 @@
-// Turn snapcomplete's data bundle into a script that can run in a sandbox.
+// Read the data out of snapcomplete's JS bundle by running it in a sandbox.
+import vm from 'vm';
 
 // The bundle is: <imports/sentry>; import{<export> as FN}from"./<module>.js";
 // var DATA=FN({...big data...}); export{DATA as default};
 // Both names are minifier output and change between deploys, so they're read
 // from the bundle. FN is stubbed as identity (the real decoding happens in
 // the caller) and DATA is exposed instead of ES-exported.
-export function patchBundle(content) {
+function patchBundle(content) {
   const head = content.match(
     /^[\s\S]*?import\s*\{\s*[\w$]+ as ([\w$]+)\s*\}\s*from\s*"[^"]*";\s*(?=var ([\w$]+)=\1\()/
   );
@@ -18,4 +19,15 @@ export function patchBundle(content) {
   return `const ${head[1]} = (x) => x;\n${content
     .slice(head[0].length)
     .replace(tail, `globalThis.__extractedData = ${head[2]};`)}`;
+}
+
+// The bundle is third-party code: the context gets no object from this process
+// (any one of them, even console, leads back to it) and can't build code from
+// strings. `vm` is still not a formal security boundary.
+export function extractBundleData(content) {
+  const context = vm.createContext(Object.create(null), {
+    codeGeneration: { strings: false, wasm: false },
+  });
+  vm.runInContext(patchBundle(content), context, { timeout: 10000 });
+  return context.__extractedData;
 }

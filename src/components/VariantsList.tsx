@@ -318,7 +318,10 @@ export default function VariantsList({
               onZoom={() => setLightbox({ variants: filteredVariants, index: i })}
               activeViewId={activeTab.id}
               onFilterRarity={view.setRarityFilter}
-              onFilterSource={setSourceFilter}
+              onFilterSource={(source) => {
+                setSourceFilter(source);
+                setVaultQualityFilter('all');
+              }}
               onFilterArtist={view.setArtistFilter}
               onFilterTheme={view.setThemeFilter}
               onFilterVaultQuality={(quality) => {

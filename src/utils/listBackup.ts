@@ -63,7 +63,9 @@ export async function importLists(file: File): Promise<void> {
     !parsed ||
     typeof parsed !== 'object' ||
     (parsed as BackupFile).app !== 'OnlyVariants' ||
-    typeof (parsed as BackupFile).data !== 'object'
+    typeof (parsed as BackupFile).data !== 'object' ||
+    !(parsed as BackupFile).data ||
+    Array.isArray((parsed as BackupFile).data)
   ) {
     throw new Error('Non sembra un backup di OnlyVariants.');
   }

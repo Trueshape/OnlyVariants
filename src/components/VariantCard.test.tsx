@@ -85,6 +85,13 @@ describe('VariantCard', () => {
     expect(screen.getByText('Unknown')).toBeInTheDocument();
   });
 
+  it('does not filter by source when the variant has none', () => {
+    const onFilterSource = vi.fn();
+    renderCard(makeVariant({ source: undefined }), { onFilterSource });
+    screen.getByText('Unknown').click();
+    expect(onFilterSource).not.toHaveBeenCalled();
+  });
+
   it('shows the real source when present', () => {
     renderCard(makeVariant({ source: 'General Pool' }));
     expect(screen.getByText('General Pool')).toBeInTheDocument();

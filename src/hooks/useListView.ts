@@ -12,6 +12,8 @@ export type SortOption =
 // The active tab + all filter/sort choices, persisted so reopening the app
 // lands you back where you were.
 const VIEW_KEY = 'marvelSnapListView';
+// sessionStorage: has Owned already been auto-sorted in this session?
+const OWNED_SORTED_KEY = 'marvelSnapOwnedAutoSorted';
 
 interface SavedView {
   activeTabId?: string;
@@ -74,7 +76,12 @@ export function useListView(activeTabId: string): UseListView {
   // Plain state (not a ref) so the adjustment below stays a pure part of
   // rendering rather than a mutation hidden inside it - see "Adjusting
   // state when a prop changes" in the React docs for this pattern.
-  const [hasAutoSortedOwned, setHasAutoSortedOwned] = useState(false);
+  const [hasAutoSortedOwned, setHasAutoSortedOwned] = useState(
+    () => sessionStorage.getItem(OWNED_SORTED_KEY) === '1'
+  );
+  useEffect(() => {
+    if (hasAutoSortedOwned) sessionStorage.setItem(OWNED_SORTED_KEY, '1');
+  }, [hasAutoSortedOwned]);
 
   // The first time this session the Owned tab is opened, it should already
   // read "most recently acquired first", regardless of whatever sort was
@@ -109,7 +116,7 @@ export function useListView(activeTabId: string): UseListView {
       sourceFilter,
       rarityFilter,
       vaultQualityFilter,
-      sortBy,
+      sortBy: sortByRaw,
     };
     try {
       localStorage.setItem(VIEW_KEY, JSON.stringify(view));
@@ -125,7 +132,7 @@ export function useListView(activeTabId: string): UseListView {
     sourceFilter,
     rarityFilter,
     vaultQualityFilter,
-    sortBy,
+    sortByRaw,
   ]);
 
   const hasActiveFilters =

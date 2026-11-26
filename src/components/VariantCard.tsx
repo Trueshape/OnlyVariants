@@ -140,6 +140,10 @@ export default function VariantCard({
         .filter(Boolean)
     : [];
 
+  // A card without a source has nothing to filter by.
+  const { source } = variant;
+  const filterSource = onFilterSource && source ? () => onFilterSource(source) : undefined;
+
   return (
     <div
       className={`variant-card ${isUnreleased ? 'unreleased' : ''}`}
@@ -190,11 +194,11 @@ export default function VariantCard({
 
         <div className="chip-row">
           <span
-            className={`chip chip-source ${onFilterSource ? 'chip-clickable' : ''}`}
+            className={`chip chip-source ${filterSource ? 'chip-clickable' : ''}`}
             style={badgeStyle(badgeColors.get('source'))}
-            onClick={onFilterSource ? () => onFilterSource(variant.source || 'Unknown') : undefined}
-            role={onFilterSource ? 'button' : undefined}
-            title={onFilterSource ? `Filter by source: ${variant.source || 'Unknown'}` : undefined}
+            onClick={filterSource}
+            role={filterSource ? 'button' : undefined}
+            title={filterSource ? `Filter by source: ${variant.source}` : undefined}
           >
             {variant.source || 'Unknown'}
           </span>

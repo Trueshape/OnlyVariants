@@ -7,7 +7,8 @@ disponibile logga un warning e lascia intatto il file esistente.
 
 Gli script sono **deterministici**: rigenerarli senza che i dati siano
 cambiati non produce alcun diff git (voci ordinate per `id`, `addedDate` /
-`importedAt` / `generatedAt` conservati quando il resto è identico).
+`importedAt` / `generatedAt` conservati quando il resto è identico). Eccezione:
+`import-owned` aggiorna sempre `importedAt`, che serve a datare le nuove varianti.
 
 ## 1. `npm run scrape-all` — elenco varianti
 

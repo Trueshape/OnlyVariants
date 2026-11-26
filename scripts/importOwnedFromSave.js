@@ -135,24 +135,14 @@ function main() {
     fs.mkdirSync(dir, { recursive: true });
   }
 
+  // importedAt is always "now": the next import treats it as the last time the
+  // collection was checked (see lib/acquisitionDates.js).
   const output = {
     ownedIds,
     acquisitionDates,
     count: ownedIds.length,
     importedAt: new Date().toISOString(),
   };
-
-  // Keep the previous importedAt when nothing else changed, so a no-op
-  // re-import (e.g. on every `npm run dev`) produces no git diff.
-  try {
-    const prev = JSON.parse(fs.readFileSync(OUTPUT_PATH, 'utf-8'));
-    const strip = (o) => JSON.stringify({ ...o, importedAt: null });
-    if (strip(prev) === strip(output) && prev.importedAt) {
-      output.importedAt = prev.importedAt;
-    }
-  } catch {
-    // no previous file - use the fresh timestamp
-  }
 
   fs.writeFileSync(OUTPUT_PATH, JSON.stringify(output, null, 2));
 

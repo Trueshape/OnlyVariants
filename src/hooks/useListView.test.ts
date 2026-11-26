@@ -7,7 +7,24 @@ describe('useListView', () => {
   // Each test starts from a clean slate - the hook persists to
   // localStorage and reads it back on mount, so a prior test's state
   // would otherwise leak into the next one.
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+
+  it('keeps the chosen Owned sort after the list is remounted (page change)', () => {
+    const first = renderHook(() => useListView('owned'));
+    act(() => first.result.current.setSortBy('name-asc'));
+    first.unmount();
+    expect(renderHook(() => useListView('owned')).result.current.sortBy).toBe('name-asc');
+  });
+
+  it('remembers the acquisition sort across a remount on another tab', () => {
+    const first = renderHook(({ tabId }) => useListView(tabId), { initialProps: { tabId: 'owned' } });
+    first.rerender({ tabId: 'all' });
+    first.unmount();
+    expect(renderHook(() => useListView('owned')).result.current.sortBy).toBe('date-added');
+  });
 
   it('defaults the Owned tab to acquisition-date sort the first time it opens each session', () => {
     const { result } = renderHook(({ tabId }) => useListView(tabId), {

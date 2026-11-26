@@ -2,10 +2,9 @@ import axios from 'axios';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import vm from 'vm';
 import { fileURLToPath } from 'url';
 import { toKebabCase, toDisplayName } from './lib/names.js';
-import { patchBundle } from './lib/bundle.js';
+import { extractBundleData } from './lib/bundle.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -26,6 +25,8 @@ async function fetchText(url) {
   const res = await axios.get(url, {
     headers: { 'User-Agent': UA },
     responseType: 'text',
+    // Never let a hung server block `npm run dev`.
+    timeout: 20000,
     transformResponse: [(d) => d],
   });
   return res.data;
@@ -78,14 +79,7 @@ async function main() {
 
   console.log('🔧 Eseguendo il bundle in sandbox...\n');
 
-  const patched = patchBundle(content);
-
-  const sandbox = { globalThis: {}, console };
-  sandbox.globalThis = sandbox;
-  vm.createContext(sandbox);
-  vm.runInContext(patched, sandbox, { timeout: 10000 });
-
-  const data = sandbox.__extractedData;
+  const data = extractBundleData(content);
 
   if (!data) {
     throw new Error('Impossibile estrarre i dati dal bundle');
