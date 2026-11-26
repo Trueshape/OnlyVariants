@@ -28,6 +28,9 @@ cambiati non produce alcun diff git (voci ordinate per `id`, `addedDate` /
 Flag: `--cached` riusa `bundle-raw.js` senza riscaricare (utile per
 iterare sul parsing offline).
 
+Dopo lo scraping, `scripts/refreshReleaseStatus.js` (lanciato da `predev`) segna
+come rilasciate le varianti con data passata, anche se lo scraping è fallito.
+
 ## 2. `npm run import-owned` — collezione posseduta
 
 `scripts/importOwnedFromSave.js`

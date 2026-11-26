@@ -33,5 +33,6 @@ runOptional('importCostData.js', 'Import dati costi/bundle');
 
 console.log('🔄 Controllo nuove varianti non rilasciate/datamined...\n');
 runOptional('extractAllVariants.js', 'Scraping varianti non rilasciate');
+runOptional('refreshReleaseStatus.js', 'Controllo stato di rilascio');
 
 console.log('▶️  Avvio del server di sviluppo...\n');

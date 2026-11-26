@@ -5,6 +5,7 @@ import path from 'path';
 import vm from 'vm';
 import { fileURLToPath } from 'url';
 import { toKebabCase, toDisplayName } from './lib/names.js';
+import { patchBundle } from './lib/bundle.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -77,22 +78,7 @@ async function main() {
 
   console.log('🔧 Eseguendo il bundle in sandbox...\n');
 
-  // The bundle is: <sentry IIFE>; import{<name> as e}from"./<module>-<hash>.js";
-  // var t=e({...big data...}); export{t as default};
-  // Strip everything up to and including that import (the hash varies) and
-  // stub `e` as identity - the real decoding happens below. Then expose the
-  // data instead of ES-exporting it.
-  let patched = content.replace(
-    /^[\s\S]*?import\s*\{\s*[\w$]+ as e\s*\}\s*from\s*"[^"]*";/,
-    'const e = (x) => x;'
-  );
-  patched = patched.replace(/export\s*\{\s*t as default\s*\};?/, 'globalThis.__extractedData = t;');
-
-  if (!patched.startsWith('const e =') || !patched.includes('globalThis.__extractedData')) {
-    throw new Error(
-      "Il formato del bundle di snapcomplete e' cambiato: aggiorna le regex in extractAllVariants.js"
-    );
-  }
+  const patched = patchBundle(content);
 
   const sandbox = { globalThis: {}, console };
   sandbox.globalThis = sandbox;
