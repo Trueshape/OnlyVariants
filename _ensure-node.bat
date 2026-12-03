@@ -2,7 +2,7 @@
 REM Makes `node` / `npm` available to the caller. Uses a Node already on
 REM PATH if it is recent enough (>= 20.19); otherwise a portable copy under
 REM tools\node, downloaded here on first run (no installer, no admin).
-REM Called (not run directly) by avvia-sito.bat / aggiorna-dati.bat - it
+REM Called (not run directly) by Avvia OnlyVariants.bat - it
 REM sets PATH in the caller's environment.
 
 cd /d "%~dp0"

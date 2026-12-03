@@ -8,7 +8,7 @@ const __dirname = path.dirname(__filename);
 // Runs automatically before `npm run dev` (npm lifecycle: predev -> dev).
 // Re-imports owned variants + cost/bundle data from the local Marvel Snap
 // save files, so the app always reflects your current in-game collection
-// without having to remember to run `aggiorna-dati.bat` / the import
+// without having to remember to run the import
 // scripts by hand. Also re-scrapes the full variant list from the source
 // site, so newly announced/datamined unreleased cards show up without
 // having to remember to run that script by hand either. Never blocks

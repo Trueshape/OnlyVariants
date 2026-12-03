@@ -54,7 +54,7 @@ function App() {
   // Owned and wishlisted are mutually exclusive: adding an owned card to the
   // wishlist is already blocked (VariantCard's context menu), but a card can
   // still cross over on its own - it was wishlisted before you got it, and a
-  // fresh collection import (aggiorna-dati.bat) now marks it owned. Drop it
+  // fresh collection import (predev, on every start) now marks it owned. Drop it
   // from the wishlist the moment that happens.
   useEffect(() => {
     if (!wishlistKey || !wishlistIds) return;

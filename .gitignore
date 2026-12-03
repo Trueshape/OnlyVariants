@@ -32,10 +32,10 @@ bundle-raw.js
 # Local Windows shortcut (machine-specific absolute paths)
 OnlyVariants.lnk
 
-# Portable Node.js downloaded by avvia-sito.bat on first run
+# Portable Node.js downloaded by Avvia OnlyVariants.bat on first run
 tools/
 
 # Personal Marvel Snap account data - regenerated locally from the save
-# file (predev.js / aggiorna-dati.bat). Kept out of the public repo.
+# file (predev.js, on every start). Kept out of the public repo.
 public/owned-variants.json
 public/cost-data.json
