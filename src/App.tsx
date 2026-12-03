@@ -120,7 +120,7 @@ function App() {
           <div className="loading load-error">
             <p>Non è stato possibile caricare i dati delle carte.</p>
             <p className="load-error-hint">
-              Controlla la connessione, oppure lancia <code>aggiorna-dati.bat</code>.
+              Controlla la connessione, oppure chiudi e riapri <code>Avvia OnlyVariants.bat</code> per rigenerare i dati.
             </p>
             <button onClick={retry}>Riprova</button>
           </div>

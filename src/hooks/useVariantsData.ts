@@ -101,10 +101,14 @@ export function useVariantsData(): UseVariantsData {
           throw new Error('owned-variants.json not found');
         }
       } catch {
-        const savedOwned = localStorage.getItem('marvelSnapOwned');
-        if (savedOwned) owned = new Set(JSON.parse(savedOwned));
-        const savedAcquisitionDates = localStorage.getItem('marvelSnapAcquisitionDates');
-        if (savedAcquisitionDates) acquired = JSON.parse(savedAcquisitionDates);
+        try {
+          const savedOwned = localStorage.getItem('marvelSnapOwned');
+          if (savedOwned) owned = new Set(JSON.parse(savedOwned));
+          const savedAcquisitionDates = localStorage.getItem('marvelSnapAcquisitionDates');
+          if (savedAcquisitionDates) acquired = JSON.parse(savedAcquisitionDates);
+        } catch {
+          // Corrupted cache - start with nothing owned rather than hang.
+        }
       }
 
       // A card you own is out, whatever SnapComplete says: Promo/LTGM cards
@@ -113,7 +117,13 @@ export function useVariantsData(): UseVariantsData {
       // still sort sensibly by release date.
       const now = Date.now();
       variants = variants.map((v) => {
-        if (!owned.has(v.id) || v.releaseStatus === 'released') return v;
+        if (v.releaseStatus === 'released') return v;
+        // The scraped status goes stale as release dates pass; recompute it
+        // here so every page agrees on what is out.
+        if (v.releaseDate && Date.parse(v.releaseDate) <= now) {
+          return { ...v, releaseStatus: 'released' };
+        }
+        if (!owned.has(v.id)) return v;
         const dateIsReal = v.releaseDate && new Date(v.releaseDate).getTime() <= now;
         return {
           ...v,
@@ -128,7 +138,10 @@ export function useVariantsData(): UseVariantsData {
       setLoading(false);
     };
 
-    loadVariants();
+    loadVariants().catch(() => {
+      setLoadError(true);
+      setLoading(false);
+    });
   }, [reloadNonce]);
 
   const retry = useCallback(() => setReloadNonce((n) => n + 1), []);

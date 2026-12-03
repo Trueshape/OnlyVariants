@@ -23,10 +23,12 @@ function patchBundle(content) {
 
 // The bundle is third-party code: the context gets no object from this process
 // (any one of them, even console, leads back to it) and can't build code from
-// strings. `vm` is still not a formal security boundary.
+// strings. Its promise callbacks run inside the timeout too, not after it in
+// this process. `vm` is still not a formal security boundary.
 export function extractBundleData(content) {
   const context = vm.createContext(Object.create(null), {
     codeGeneration: { strings: false, wasm: false },
+    microtaskMode: 'afterEvaluate',
   });
   vm.runInContext(patchBundle(content), context, { timeout: 10000 });
   return context.__extractedData;

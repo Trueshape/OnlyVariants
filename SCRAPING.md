@@ -1,8 +1,8 @@
 # Pipeline dati
 
 Tutti i file in `public/*.json` sono generati. Tre script li producono; girano
-automaticamente prima di `npm run dev` (`scripts/predev.js`) e insieme da
-`Aggiorna dati OnlyVariants.bat`. Ogni script è "best effort": se la fonte non è
+automaticamente prima di `npm run dev` (`scripts/predev.js`), quindi anche a
+ogni `Avvia OnlyVariants.bat`. Ogni script è "best effort": se la fonte non è
 disponibile logga un warning e lascia intatto il file esistente.
 
 Gli script sono **deterministici**: rigenerarli senza che i dati siano

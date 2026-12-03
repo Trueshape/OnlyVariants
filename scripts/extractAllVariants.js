@@ -5,6 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { toKebabCase, toDisplayName } from './lib/names.js';
 import { extractBundleData } from './lib/bundle.js';
+import { assertPlausibleCount, writeFileAtomic } from './lib/output.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -238,6 +239,7 @@ async function main() {
   } catch (err) {
     console.warn('⚠️  Impossibile leggere i dati precedenti:', err.message);
   }
+  assertPlausibleCount(variants.length, previous.length);
   const previousById = new Map(previous.map((v) => [v.id, v]));
 
   // Carry forward the original addedDate for variants we've already seen, so
@@ -276,9 +278,9 @@ async function main() {
   }
 
   const variantsJson = JSON.stringify(variants, null, 2);
-  fs.writeFileSync(OUTPUT_PATH, variantsJson);
+  writeFileAtomic(OUTPUT_PATH, variantsJson);
   // Also write directly to the file the app actually loads (public/variants.json)
-  fs.writeFileSync(FINAL_PATH, variantsJson);
+  writeFileAtomic(FINAL_PATH, variantsJson);
 
   // Write a small metadata file so the app can detect changes without
   // re-downloading the full (multi-MB) variants.json every time.
@@ -295,7 +297,7 @@ async function main() {
     // no previous meta - use the fresh timestamp
   }
   const meta = { version: hash, count: variants.length, generatedAt };
-  fs.writeFileSync(META_PATH, JSON.stringify(meta, null, 2));
+  writeFileAtomic(META_PATH, JSON.stringify(meta, null, 2));
 
   console.log(`💾 Risultati salvati in: ${OUTPUT_PATH}`);
   console.log(`💾 Copiati in: ${FINAL_PATH}`);

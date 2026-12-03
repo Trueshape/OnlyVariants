@@ -47,9 +47,23 @@ export function reorderTabs(tabs: TabDef[], id: string, beforeId: string | null)
   return next;
 }
 
+const DEFAULT_LIST_KEYS = new Set(DEFAULT_TABS.map((t) => t.listKey));
+
+// Stored tabs can come from an imported backup file: a listKey outside the
+// list namespace would make the tab read and overwrite another storage entry
+// (e.g. the cached card database).
+const isValidTab = (t: unknown): t is TabDef =>
+  !!t &&
+  typeof t === 'object' &&
+  typeof (t as TabDef).id === 'string' &&
+  ((t as TabDef).listKey === undefined ||
+    DEFAULT_LIST_KEYS.has((t as TabDef).listKey) ||
+    String((t as TabDef).listKey).startsWith('marvelSnapList:'));
+
 // A pinned tab is authoritative for its kind/name/listKey; stored config only
 // controls its position. Everything else is taken from storage as-is.
 export function reconcile(stored: TabDef[]): TabDef[] {
+  stored = stored.filter(isValidTab);
   const byId = new Map(stored.map((t) => [t.id, t]));
   const result: TabDef[] = [];
   const seen = new Set<string>();

@@ -26,4 +26,9 @@ describe('extractBundleData', () => {
       extractBundleData(bundleOf('globalThis.constructor.constructor("return process")()'))
     ).toThrow();
   });
+
+  it('stops a bundle that loops inside a promise callback', () => {
+    const bundle = bundleOf('(Promise.resolve().then(() => { for (;;); }), {n: 1})');
+    expect(() => extractBundleData(bundle)).toThrow(/timed out/);
+  }, 20000);
 });

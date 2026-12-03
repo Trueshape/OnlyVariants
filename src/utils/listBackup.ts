@@ -71,16 +71,29 @@ export async function importLists(file: File): Promise<void> {
   }
   const data = (parsed as BackupFile).data;
 
-  // wipe current curated keys
-  for (let i = localStorage.length - 1; i >= 0; i--) {
+  // Keep the current curated keys so a failed write (e.g. storage quota)
+  // can put them back instead of leaving the lists half-replaced.
+  const previous: Record<string, string> = {};
+  for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
-    if (key && isBackupKey(key)) localStorage.removeItem(key);
+    const value = key && isBackupKey(key) ? localStorage.getItem(key) : null;
+    if (key && value !== null) previous[key] = value;
   }
-  // write the imported ones
-  for (const [key, value] of Object.entries(data)) {
-    if (isBackupKey(key) && typeof value === 'string') {
-      localStorage.setItem(key, value);
+  const replaceWith = (entries: Record<string, unknown>) => {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i);
+      if (key && isBackupKey(key)) localStorage.removeItem(key);
     }
+    for (const [key, value] of Object.entries(entries)) {
+      if (isBackupKey(key) && typeof value === 'string') localStorage.setItem(key, value);
+    }
+  };
+
+  try {
+    replaceWith(data);
+  } catch (err) {
+    replaceWith(previous);
+    throw err;
   }
 
   location.reload();

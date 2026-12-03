@@ -90,7 +90,7 @@ describe('reconcile', () => {
   });
 
   it('adds every missing pinned tab', () => {
-    const stored: TabDef[] = [{ id: 'u1', name: 'Only mine', kind: 'list', listKey: 'k' }];
+    const stored: TabDef[] = [{ id: 'u1', name: 'Only mine', kind: 'list', listKey: 'marvelSnapList:u1' }];
     const out = ids(reconcile(stored));
     for (const id of ['wishlist', 'all', 'owned', 'unowned', 'unreleased']) {
       expect(out).toContain(id);
@@ -105,5 +105,17 @@ describe('reconcile', () => {
     ];
     const out = ids(reconcile(stored));
     expect(out.filter((id) => id === 'favorites')).toHaveLength(1);
+  });
+
+  it('drops tabs whose listKey points outside the list namespace', () => {
+    const stored = [
+      ...DEFAULT_TABS,
+      { id: 'evil', name: 'x', kind: 'list', listKey: 'marvelSnapVariants' },
+      { id: 'u2', name: 'ok', kind: 'list', listKey: 'marvelSnapList:u2' },
+      null,
+    ] as TabDef[];
+    const out = ids(reconcile(stored));
+    expect(out).not.toContain('evil');
+    expect(out).toContain('u2');
   });
 });

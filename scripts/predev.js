@@ -21,6 +21,8 @@ function runOptional(scriptName, label) {
     execFileSync('node', [path.join(__dirname, scriptName)], {
       stdio: 'inherit',
       cwd: path.join(__dirname, '..'),
+      // A hung step must never keep the dev server from starting.
+      timeout: 120000,
     });
   } catch {
     console.warn(`\n⚠️  ${label} non riuscito (verrà usato l'ultimo file salvato). Non è un errore bloccante.\n`);

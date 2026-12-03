@@ -28,8 +28,8 @@ portable in `tools/node/` al primo avvio (nessun installer, nessun admin).
 Windows, doppio click:
 
 - `Avvia OnlyVariants.bat` — scarica Node (prima volta), installa le dipendenze,
-  avvia il dev server e apre il browser
-- `Aggiorna dati OnlyVariants.bat` — riscarica varianti + reimporta collezione/costi
+  avvia il dev server e apre il browser. A ogni avvio riscarica le varianti e
+  reimporta collezione/costi (`scripts/predev.js`)
 
 Su un PC nuovo: scarica il progetto (ZIP da GitHub o `git clone`) e fai
 doppio click su `Avvia OnlyVariants.bat`. Nient'altro.
