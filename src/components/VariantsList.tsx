@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { Variant } from '../types/variant';
 import type { UseTabs, TabDef } from '../hooks/useTabs';
 import { useCardConfig } from '../hooks/useCardConfig';
@@ -7,7 +7,8 @@ import TabBar from './TabBar';
 import VariantCard from './VariantCard';
 import VariantsFilterBar from './VariantsFilterBar';
 import { VAULT_SOURCE_LABEL } from '../utils/vaultFilter';
-import LightboxHost, { openLightbox } from './LightboxHost';
+import LightboxHost from './LightboxHost';
+import { openLightbox } from './lightboxStore';
 import type { CardColumns } from '../hooks/useCardColumns';
 import '../styles/VariantsList.css';
 
@@ -238,6 +239,31 @@ export default function VariantsList({
     sortBy,
   ]);
 
+  // Stable callbacks for the cards (VariantCard is memoized): a new function
+  // per render would make every card re-render on any change here.
+  const filteredRef = useRef(filteredVariants);
+  useEffect(() => {
+    filteredRef.current = filteredVariants;
+  });
+  const zoom = useCallback((variant: Variant) => {
+    const list = filteredRef.current;
+    openLightbox(list, list.indexOf(variant));
+  }, []);
+  const filterBySource = useCallback(
+    (source: string) => {
+      setSourceFilter(source);
+      setVaultQualityFilter('all');
+    },
+    [setSourceFilter, setVaultQualityFilter]
+  );
+  const filterByVaultQuality = useCallback(
+    (quality: string) => {
+      setSourceFilter(VAULT_SOURCE_LABEL);
+      setVaultQualityFilter(quality);
+    },
+    [setSourceFilter, setVaultQualityFilter]
+  );
+
   const tabCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const tab of tabs.tabs) {
@@ -306,24 +332,18 @@ export default function VariantsList({
 
       <div className="variants-grid">
         {filteredVariants.length > 0 ? (
-          filteredVariants.map((variant, i) => (
+          filteredVariants.map((variant) => (
             <VariantCard
               key={variant.id}
               variant={variant}
               isOwned={ownedIds.has(variant.id)}
-              onZoom={() => openLightbox(filteredVariants, i)}
+              onZoom={zoom}
               activeViewId={activeTab.id}
               onFilterRarity={view.setRarityFilter}
-              onFilterSource={(source) => {
-                setSourceFilter(source);
-                setVaultQualityFilter('all');
-              }}
+              onFilterSource={filterBySource}
               onFilterArtist={view.setArtistFilter}
               onFilterTheme={view.setThemeFilter}
-              onFilterVaultQuality={(quality) => {
-                setSourceFilter(VAULT_SOURCE_LABEL);
-                setVaultQualityFilter(quality);
-              }}
+              onFilterVaultQuality={filterByVaultQuality}
             />
           ))
         ) : (

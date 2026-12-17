@@ -11,6 +11,13 @@ html, body {
   height: 100%;
 }
 
+/* The lightbox hides the page scrollbar while open; without a reserved gutter
+   that resizes the page and re-lays-out every card (~300 ms on open and on
+   close). */
+html {
+  scrollbar-gutter: stable;
+}
+
 * {
   margin: 0;
   padding: 0;

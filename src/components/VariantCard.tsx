@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { User, Palette, Sparkles, Package, Coins } from 'lucide-react';
 import type { Variant } from '../types/variant';
 import type { TabDef } from '../hooks/useTabs';
-import type { BadgeKey } from '../hooks/useBadgeColors';
+import type { BadgeKey, UseBadgeColors } from '../hooks/useBadgeColors';
+import type { UseStatusStyles } from '../hooks/useStatusStyles';
 import { useCardConfig } from '../hooks/useCardConfig';
 import CardContextMenu, { type CardContextMenuItem } from './CardContextMenu';
 import { CARD_PLACEHOLDER } from '../utils/placeholder';
@@ -14,7 +15,7 @@ interface VariantCardProps {
   variant: Variant;
   isOwned: boolean;
   // Click the card image to open the full-size lightbox.
-  onZoom?: () => void;
+  onZoom?: (variant: Variant) => void;
   // Id of the tab currently being viewed (or a stand-in id for a page with
   // no tab, e.g. the Unreleased timeline). A status whose hiddenOnTabs
   // (Card styles settings) includes this id shows neither its border nor
@@ -32,7 +33,35 @@ interface VariantCardProps {
 }
 
 
-export default function VariantCard({
+// Reads the shared card config and hands the view only what it needs, so a
+// list change re-renders just the card whose membership changed instead of
+// every card in the grid (there can be thousands).
+export default function VariantCard(props: VariantCardProps) {
+  const { listTabs, listStore, statusStyles, badgeColors } = useCardConfig();
+  const inLists = listTabs
+    .filter((tab) => !!tab.listKey && listStore.list(tab.listKey).has(props.variant.id))
+    .map((tab) => tab.id)
+    .join('|');
+  return (
+    <VariantCardView
+      {...props}
+      listTabs={listTabs}
+      inLists={inLists}
+      statusGet={statusStyles.get}
+      badgeGet={badgeColors.get}
+    />
+  );
+}
+
+interface VariantCardViewProps extends VariantCardProps {
+  listTabs: TabDef[];
+  /** Ids of the list tabs this card is in, joined with '|'. */
+  inLists: string;
+  statusGet: UseStatusStyles['get'];
+  badgeGet: UseBadgeColors['get'];
+}
+
+const VariantCardView = memo(function VariantCardView({
   variant,
   isOwned,
   onZoom,
@@ -42,11 +71,13 @@ export default function VariantCard({
   onFilterArtist,
   onFilterTheme,
   onFilterVaultQuality,
-}: VariantCardProps) {
-  const { listTabs, listStore, statusStyles, badgeColors } = useCardConfig();
-  const id = variant.id;
-
-  const inList = (tab: TabDef) => !!tab.listKey && listStore.list(tab.listKey).has(id);
+  listTabs,
+  inLists,
+  statusGet,
+  badgeGet,
+}: VariantCardViewProps) {
+  const inListIds = inLists ? inLists.split('|') : [];
+  const inList = (tab: TabDef) => inListIds.includes(tab.id);
 
   // 'unknown' = variant datamined/leaked but with no confirmed release date:
   // just as much "not released" as the dated ones, we just don't know when.
@@ -55,7 +86,7 @@ export default function VariantCard({
   const price = getVariantPrice(variant);
 
   const isHiddenHere = (key: string) =>
-    !!activeViewId && statusStyles.get(key).hiddenOnTabs.includes(activeViewId);
+    !!activeViewId && statusGet(key).hiddenOnTabs.includes(activeViewId);
 
   // At most one indicator (ribbon or bar) shows at a time. List tabs are
   // checked first, in tab-bar order (the user's own drag-and-drop ordering
@@ -75,7 +106,7 @@ export default function VariantCard({
   ];
   const activeIndicator = indicatorCandidates
     .filter((c) => c.active)
-    .map((c) => ({ ...c, config: statusStyles.get(c.key).indicator }))
+    .map((c) => ({ ...c, config: statusGet(c.key).indicator }))
     .find((c) => c.config.style !== 'none');
 
   // Same one-at-a-time rule for the card border, but with owned/unowned as
@@ -89,7 +120,7 @@ export default function VariantCard({
   ];
   const activeBorder = borderCandidates
     .filter((c) => c.active)
-    .map((c) => ({ ...c, config: statusStyles.get(c.key).border }))
+    .map((c) => ({ ...c, config: statusGet(c.key).border }))
     .find((c) => c.config.enabled);
 
   // ---------- Right-click / long-press context menu ----------
@@ -103,34 +134,6 @@ export default function VariantCard({
   };
   const closeMenu = () => setMenu(null);
 
-  const iconFor = (tab: TabDef): CardContextMenuItem['icon'] =>
-    tab.kind === 'wishlist' ? 'wishlist' : tab.role === 'favorites' ? 'favorites' : tab.role === 'disliked' ? 'disliked' : 'list';
-
-  const menuItems: CardContextMenuItem[] = listTabs
-    .filter((tab) => !!tab.listKey)
-    .map((tab) => {
-      const list = listStore.list(tab.listKey as string);
-      const checked = list.has(id);
-      return {
-        key: tab.id,
-        label: tab.name,
-        icon: iconFor(tab),
-        checked,
-        // Owned cards can't be wishlisted - but if one already is (added
-        // before being obtained), still allow removing it.
-        disabled: tab.kind === 'wishlist' && isOwned && !checked,
-        onSelect: () => (checked ? list.remove(id) : list.add(id)),
-      };
-    });
-  if (variant.sourceUrl) {
-    menuItems.push({
-      key: 'external',
-      label: 'Open on SnapComplete',
-      icon: 'external',
-      closeOnSelect: true,
-      onSelect: () => window.open(variant.sourceUrl, '_blank', 'noopener,noreferrer'),
-    });
-  }
   // "(Inker)" role suffixes aren't shown, same as "(Colorist)" already
   // isn't (per product decision) - just the plain name.
   const artistNames = variant.artName
@@ -152,7 +155,7 @@ export default function VariantCard({
     >
       <div
         className={`card-hero ${onZoom ? 'card-hero-zoomable' : ''}`}
-        onClick={onZoom}
+        onClick={onZoom ? () => onZoom(variant) : undefined}
         role={onZoom ? 'button' : undefined}
         title={onZoom ? 'Click to enlarge' : undefined}
       >
@@ -195,7 +198,7 @@ export default function VariantCard({
         <div className="chip-row">
           <span
             className={`chip chip-source ${filterSource ? 'chip-clickable' : ''}`}
-            style={badgeStyle(badgeColors.get('source'))}
+            style={badgeStyle(badgeGet('source'))}
             onClick={filterSource}
             role={filterSource ? 'button' : undefined}
             title={filterSource ? `Filter by source: ${variant.source}` : undefined}
@@ -205,7 +208,7 @@ export default function VariantCard({
           {variant.rarity && variant.rarity !== 'Unknown' && (
             <span
               className={`chip chip-rarity ${onFilterRarity ? 'chip-clickable' : ''}`}
-              style={badgeStyle(badgeColors.get(`rarity:${variant.rarity}` as BadgeKey))}
+              style={badgeStyle(badgeGet(`rarity:${variant.rarity}` as BadgeKey))}
               onClick={onFilterRarity ? () => onFilterRarity(variant.rarity!) : undefined}
               role={onFilterRarity ? 'button' : undefined}
               title={onFilterRarity ? `Filter by rarity: ${variant.rarity}` : undefined}
@@ -225,7 +228,7 @@ export default function VariantCard({
                   <span
                     key={name}
                     className={`info-value ${onFilterArtist ? 'info-value-clickable' : ''}`}
-                    style={badgeStyle(badgeColors.get('artist'), 0.06, 0.1)}
+                    style={badgeStyle(badgeGet('artist'), 0.06, 0.1)}
                     onClick={onFilterArtist ? () => onFilterArtist(name) : undefined}
                     role={onFilterArtist ? 'button' : undefined}
                     title={onFilterArtist ? `Filter by artist: ${name}` : undefined}
@@ -242,7 +245,7 @@ export default function VariantCard({
               <span className="info-label">Theme:</span>
               <span
                 className={`info-value ${onFilterTheme ? 'info-value-clickable' : ''}`}
-                style={badgeStyle(badgeColors.get('theme'), 0.06, 0.1)}
+                style={badgeStyle(badgeGet('theme'), 0.06, 0.1)}
                 onClick={onFilterTheme ? () => onFilterTheme(variant.variantName) : undefined}
                 role={onFilterTheme ? 'button' : undefined}
                 title={onFilterTheme ? `Filter by theme: ${variant.variantName}` : undefined}
@@ -257,7 +260,7 @@ export default function VariantCard({
               <span className="info-label">Vault Quality:</span>
               <span
                 className={`info-value info-value-vault ${onFilterVaultQuality ? 'info-value-clickable' : ''}`}
-                style={badgeStyle(badgeColors.get('vaultQuality'), 0.2, 0.45)}
+                style={badgeStyle(badgeGet('vaultQuality'), 0.2, 0.45)}
                 onClick={onFilterVaultQuality ? () => onFilterVaultQuality(variant.vaultQuality!) : undefined}
                 role={onFilterVaultQuality ? 'button' : undefined}
                 title={onFilterVaultQuality ? `Filter by Vault quality: ${variant.vaultQuality}` : undefined}
@@ -270,7 +273,7 @@ export default function VariantCard({
             <div className="info-row">
               <Coins size={13} />
               <span className="info-label">Price:</span>
-              <span className="info-value" style={badgeStyle(badgeColors.get(`price:${price.currency}`), 0.06, 0.1)}>
+              <span className="info-value" style={badgeStyle(badgeGet(`price:${price.currency}`), 0.06, 0.1)}>
                 {price.amount.toLocaleString()} {price.currency === 'gold' ? 'Gold' : 'Tokens'}
               </span>
             </div>
@@ -279,7 +282,7 @@ export default function VariantCard({
             <div className="info-row">
               <Package size={13} />
               <span className="info-label">Bundle:</span>
-              <span className="info-value" style={badgeStyle(badgeColors.get('bundle'), 0.06, 0.1)}>
+              <span className="info-value" style={badgeStyle(badgeGet('bundle'), 0.06, 0.1)}>
                 {variant.bundleName}
               </span>
             </div>
@@ -288,8 +291,58 @@ export default function VariantCard({
       </div>
 
       {menu && (
-        <CardContextMenu x={menu.x} y={menu.y} items={menuItems} onClose={closeMenu} />
+        <CardMenu variant={variant} isOwned={isOwned} x={menu.x} y={menu.y} onClose={closeMenu} />
       )}
     </div>
   );
+});
+
+// Built only while the menu is open, and reads the lists itself so the card
+// view doesn't depend on them.
+function CardMenu({
+  variant,
+  isOwned,
+  x,
+  y,
+  onClose,
+}: {
+  variant: Variant;
+  isOwned: boolean;
+  x: number;
+  y: number;
+  onClose: () => void;
+}) {
+  const { listTabs, listStore } = useCardConfig();
+  const id = variant.id;
+
+  const iconFor = (tab: TabDef): CardContextMenuItem['icon'] =>
+    tab.kind === 'wishlist' ? 'wishlist' : tab.role === 'favorites' ? 'favorites' : tab.role === 'disliked' ? 'disliked' : 'list';
+
+  const menuItems: CardContextMenuItem[] = listTabs
+    .filter((tab) => !!tab.listKey)
+    .map((tab) => {
+      const list = listStore.list(tab.listKey as string);
+      const checked = list.has(id);
+      return {
+        key: tab.id,
+        label: tab.name,
+        icon: iconFor(tab),
+        checked,
+        // Owned cards can't be wishlisted - but if one already is (added
+        // before being obtained), still allow removing it.
+        disabled: tab.kind === 'wishlist' && isOwned && !checked,
+        onSelect: () => (checked ? list.remove(id) : list.add(id)),
+      };
+    });
+  if (variant.sourceUrl) {
+    menuItems.push({
+      key: 'external',
+      label: 'Open on SnapComplete',
+      icon: 'external',
+      closeOnSelect: true,
+      onSelect: () => window.open(variant.sourceUrl, '_blank', 'noopener,noreferrer'),
+    });
+  }
+
+  return <CardContextMenu x={x} y={y} items={menuItems} onClose={onClose} />;
 }
