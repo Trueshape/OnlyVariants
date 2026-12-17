@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { Variant } from '../types/variant';
 import type { UseTabs, TabDef } from '../hooks/useTabs';
 import { useCardConfig } from '../hooks/useCardConfig';
@@ -7,7 +7,7 @@ import TabBar from './TabBar';
 import VariantCard from './VariantCard';
 import VariantsFilterBar from './VariantsFilterBar';
 import { VAULT_SOURCE_LABEL } from '../utils/vaultFilter';
-import CardLightbox from './CardLightbox';
+import LightboxHost, { openLightbox } from './LightboxHost';
 import type { CardColumns } from '../hooks/useCardColumns';
 import '../styles/VariantsList.css';
 
@@ -56,10 +56,6 @@ export default function VariantsList({
     setSourceFilter,
     setVaultQualityFilter,
   } = view;
-  // The lightbox holds its own snapshot of the list it was opened from, so
-  // changing filters behind it can't shift its index onto a stale card.
-  const [lightbox, setLightbox] = useState<{ variants: Variant[]; index: number } | null>(null);
-
   const activeTab: TabDef = tabs.tabs.find((t) => t.id === activeTabId) ?? tabs.tabs[0];
 
   const ownedVariants = useMemo(
@@ -315,7 +311,7 @@ export default function VariantsList({
               key={variant.id}
               variant={variant}
               isOwned={ownedIds.has(variant.id)}
-              onZoom={() => setLightbox({ variants: filteredVariants, index: i })}
+              onZoom={() => openLightbox(filteredVariants, i)}
               activeViewId={activeTab.id}
               onFilterRarity={view.setRarityFilter}
               onFilterSource={(source) => {
@@ -337,14 +333,7 @@ export default function VariantsList({
         )}
       </div>
 
-      {lightbox && (
-        <CardLightbox
-          variants={lightbox.variants}
-          index={lightbox.index}
-          onNavigate={(index) => setLightbox((lb) => (lb ? { ...lb, index } : lb))}
-          onClose={() => setLightbox(null)}
-        />
-      )}
+      <LightboxHost />
     </div>
   );
 }
