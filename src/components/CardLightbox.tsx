@@ -27,6 +27,7 @@ export default function CardLightbox({ variants, index, onNavigate, onClose }: C
   const closeRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const touchStartX = useRef<number | null>(null);
+  const downTarget = useRef<EventTarget | null>(null);
 
   const go = useCallback(
     (delta: number) => {
@@ -90,7 +91,13 @@ export default function CardLightbox({ variants, index, onNavigate, onClose }: C
     <div
       ref={dialogRef}
       className="card-lightbox"
-      onClick={onClose}
+      onPointerDown={(e) => {
+        downTarget.current = e.target;
+      }}
+      onClick={(e) => {
+        // Close only when press and release happen on the same element.
+        if (e.target === downTarget.current) onClose();
+      }}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       role="dialog"
@@ -121,7 +128,6 @@ export default function CardLightbox({ variants, index, onNavigate, onClose }: C
           className={`card-lightbox-image ${loaded ? 'is-loaded' : ''}`}
           src={src}
           alt={`${variant.cardName} - ${variant.variantName}`}
-          onClick={(e) => e.stopPropagation()}
           onLoad={() => setLoadedId(variant.id)}
           onError={(e) => {
             const img = e.target as HTMLImageElement;
