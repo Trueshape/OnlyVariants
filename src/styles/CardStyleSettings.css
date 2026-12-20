@@ -13,7 +13,7 @@
 /* Table on the left, live preview of one card on the right. */
 .css-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 220px;
+  grid-template-columns: minmax(0, 1fr) clamp(220px, 28vw, 380px);
   gap: 1.5rem;
   align-items: start;
 }
@@ -52,7 +52,7 @@
 
 .css-row {
   display: grid;
-  grid-template-columns: 1fr 1.4fr 2.2fr 1.1fr 30px;
+  grid-template-columns: 0.9fr 1.1fr 2.6fr 1fr 30px;
   gap: 1rem;
   align-items: center;
   padding: 0.85rem 1.1rem;
