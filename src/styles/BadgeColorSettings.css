@@ -75,7 +75,8 @@
   width: 30px;
   height: 30px;
   border-radius: 0.4rem;
-  border: 1px solid #2c303a;
+  border: none;
+  padding: 0;
   background: transparent;
   color: #9aa0ab;
   cursor: pointer;
@@ -83,7 +84,6 @@
 }
 
 .bcs-reset-btn:hover:not(:disabled) {
-  border-color: #667eea;
   color: #8fa1f7;
 }
 
