@@ -135,6 +135,58 @@ export default function VariantsList({
 
   const isOwnedTab = activeTab.id === 'owned';
 
+  // The filter bar's choices, applied to any set of cards.
+  const applyFilters = useCallback(
+    (cards: Variant[]) => {
+      let variants = cards;
+
+      if (characterFilter !== 'all') {
+        variants = variants.filter((v) => v.cardName === characterFilter);
+      }
+      if (artistFilter !== 'all') {
+        variants = variants.filter((v) =>
+          v.artName
+            ?.split(',')
+            .map((n) => n.trim())
+            .includes(artistFilter)
+        );
+      }
+      if (themeFilter !== 'all') {
+        variants = variants.filter((v) => v.variantName === themeFilter);
+      }
+      if (sourceFilter !== 'all') {
+        variants =
+          sourceFilter === VAULT_SOURCE_LABEL
+            ? variants.filter((v) => !!v.vaultQuality)
+            : variants.filter((v) => v.source === sourceFilter);
+      }
+      if (rarityFilter !== 'all') {
+        variants = variants.filter((v) => (v.rarity || 'Unknown') === rarityFilter);
+      }
+      if (vaultQualityFilter !== 'all') {
+        variants = variants.filter((v) => v.vaultQuality === vaultQualityFilter);
+      }
+
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        variants = variants.filter(
+          (v) =>
+            v.cardName.toLowerCase().includes(q) ||
+            v.variantName.toLowerCase().includes(q) ||
+            v.artName?.toLowerCase().includes(q)
+        );
+      }
+
+      if (customFilter) {
+        const inList = (key: string, id: string) => listStore.list(key).has(id);
+        variants = variants.filter((v) => matchesFilters(v, customFilter.filters, inList));
+      }
+
+      return variants;
+    },
+    [characterFilter, artistFilter, themeFilter, sourceFilter, rarityFilter, vaultQualityFilter, searchQuery, customFilter, listStore]
+  );
+
   const filteredVariants = useMemo(() => {
     let variants = allVariants;
 
@@ -151,47 +203,7 @@ export default function VariantsList({
       variants = allVariants.filter((v) => set.has(v.id));
     }
 
-    if (characterFilter !== 'all') {
-      variants = variants.filter((v) => v.cardName === characterFilter);
-    }
-    if (artistFilter !== 'all') {
-      variants = variants.filter((v) =>
-        v.artName
-          ?.split(',')
-          .map((n) => n.trim())
-          .includes(artistFilter)
-      );
-    }
-    if (themeFilter !== 'all') {
-      variants = variants.filter((v) => v.variantName === themeFilter);
-    }
-    if (sourceFilter !== 'all') {
-      variants =
-        sourceFilter === VAULT_SOURCE_LABEL
-          ? variants.filter((v) => !!v.vaultQuality)
-          : variants.filter((v) => v.source === sourceFilter);
-    }
-    if (rarityFilter !== 'all') {
-      variants = variants.filter((v) => (v.rarity || 'Unknown') === rarityFilter);
-    }
-    if (vaultQualityFilter !== 'all') {
-      variants = variants.filter((v) => v.vaultQuality === vaultQualityFilter);
-    }
-
-    if (searchQuery) {
-      const q = searchQuery.toLowerCase();
-      variants = variants.filter(
-        (v) =>
-          v.cardName.toLowerCase().includes(q) ||
-          v.variantName.toLowerCase().includes(q) ||
-          v.artName?.toLowerCase().includes(q)
-      );
-    }
-
-    if (customFilter) {
-      const inList = (key: string, id: string) => listStore.list(key).has(id);
-      variants = variants.filter((v) => matchesFilters(v, customFilter.filters, inList));
-    }
+    variants = applyFilters(variants);
 
     const sorted = [...variants];
     switch (sortBy) {
@@ -243,22 +255,17 @@ export default function VariantsList({
     activeTab,
     activeListIds,
     acquisitionDates,
-    characterFilter,
-    artistFilter,
-    themeFilter,
-    sourceFilter,
-    rarityFilter,
-    vaultQualityFilter,
-    searchQuery,
+    applyFilters,
     sortBy,
-    customFilter,
-    listStore,
   ]);
 
   const filteredOwnership = useMemo(() => {
-    const released = filteredVariants.filter((v) => v.releaseStatus === 'released');
+    // Owned and Unowned would always read 100% and 0%: there the share is
+    // taken over every card the filters match.
+    const counted = isOwnedTab || activeTab.id === 'unowned' ? applyFilters(allVariants) : filteredVariants;
+    const released = counted.filter((v) => v.releaseStatus === 'released');
     return { owned: released.filter((v) => ownedIds.has(v.id)).length, released: released.length };
-  }, [filteredVariants, ownedIds]);
+  }, [filteredVariants, ownedIds, isOwnedTab, activeTab.id, applyFilters, allVariants]);
 
   // Stable callbacks for the cards (VariantCard is memoized): a new function
   // per render would make every card re-render on any change here.
