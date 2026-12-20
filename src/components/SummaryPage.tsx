@@ -1,16 +1,20 @@
-import { useMemo } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Pencil, X } from 'lucide-react';
 import type { Variant } from '../types/variant';
 import { VAULT_QUALITIES } from '../hooks/useBadgeColors';
 import { VAULT_SOURCE_LABEL } from '../utils/vaultFilter';
+import {
+  loadCustomFilters,
+  matchesFilters,
+  saveCustomFilters,
+  type CustomFilter,
+  type SummaryFilters,
+} from '../utils/summaryFilters';
+import SummaryFilterForm from './SummaryFilterForm';
 import '../styles/SummaryPage.css';
 
-/** The list filters a bar stands for. */
-export interface SummaryFilters {
-  sourceFilter?: string;
-  rarityFilter?: string;
-  vaultQualityFilter?: string;
-}
+export type { SummaryFilters };
 
 interface SummaryPageProps {
   allVariants: Variant[];
@@ -21,16 +25,62 @@ interface SummaryPageProps {
 const RARITIES = ['Rare', 'SuperRare', 'Spotlight', 'Ultimate', 'Unknown'];
 
 export default function SummaryPage({ allVariants, ownedIds, onShowMissing }: SummaryPageProps) {
+  const [custom, setCustom] = useState(loadCustomFilters);
+  // The filter being written: a new one, an existing one, or none.
+  const [editing, setEditing] = useState<CustomFilter | 'new' | null>(null);
+
+  // Cards that aren't out yet can't be owned, so they don't count.
+  const released = useMemo(() => allVariants.filter((v) => v.releaseStatus === 'released'), [allVariants]);
+
+  const count = (label: string, filters: SummaryFilters, match: (v: Variant) => boolean) => {
+    const cards = released.filter(match);
+    return { label, filters, total: cards.length, owned: cards.filter((v) => ownedIds.has(v.id)).length };
+  };
+
+  const update = (list: CustomFilter[]) => {
+    setCustom(list);
+    saveCustomFilters(list);
+  };
+
+  const save = (name: string, filters: SummaryFilters) => {
+    update(
+      editing && editing !== 'new'
+        ? custom.map((c) => (c.id === editing.id ? { ...c, name, filters } : c))
+        : [...custom, { id: crypto.randomUUID(), name, filters }]
+    );
+    setEditing(null);
+  };
+
+  const remove = (filter: CustomFilter) => {
+    if (window.confirm(`Delete the filter "${filter.name}"?`)) update(custom.filter((c) => c.id !== filter.id));
+  };
+
+  const card = (b: ReturnType<typeof count>) => {
+    const percent = b.total ? Math.round((b.owned / b.total) * 100) : 0;
+    return (
+      <Link
+        to="/"
+        className="summary-card"
+        title="Show the ones you're missing"
+        onClick={() => onShowMissing(b.filters)}
+      >
+        <span className="summary-label">{b.label}</span>
+        <span className="summary-count">{b.owned}/{b.total}</span>
+        <strong className="summary-percent">{percent}%</strong>
+        <span className="summary-track">
+          <span style={{ width: `${percent}%` }} />
+        </span>
+      </Link>
+    );
+  };
+
   const sections = useMemo(() => {
-    // Cards that aren't out yet can't be owned, so they don't count.
-    const released = allVariants.filter((v) => v.releaseStatus === 'released');
     const bar = (label: string, filters: SummaryFilters, match: (v: Variant) => boolean) => {
       const cards = released.filter(match);
       return { label, filters, total: cards.length, owned: cards.filter((v) => ownedIds.has(v.id)).length };
     };
     const sources = [...new Set(released.map((v) => v.source).filter((s): s is string => !!s))];
     return [
-      { title: 'All variants', bars: [bar('All variants', {}, () => true)] },
       {
         title: 'Rarity',
         bars: RARITIES.map((r) => bar(r, { rarityFilter: r }, (v) => (v.rarity || 'Unknown') === r)),
@@ -48,38 +98,51 @@ export default function SummaryPage({ allVariants, ownedIds, onShowMissing }: Su
           .sort((a, b) => b.total - a.total),
       },
     ];
-  }, [allVariants, ownedIds]);
+  }, [released, ownedIds]);
 
   return (
     <div className="summary">
+      <section>
+        <h2>My filters</h2>
+        <div className="summary-grid">
+          {custom.map((c) => (
+            <div key={c.id} className="summary-custom">
+              {card(count(c.name, c.filters, (v) => matchesFilters(v, c.filters)))}
+              <div className="summary-tools">
+                <button type="button" aria-label={`Edit ${c.name}`} title="Edit" onClick={() => setEditing(c)}>
+                  <Pencil />
+                </button>
+                <button type="button" aria-label={`Delete ${c.name}`} title="Delete" onClick={() => remove(c)}>
+                  <X />
+                </button>
+              </div>
+            </div>
+          ))}
+          <button type="button" className="summary-card summary-add" onClick={() => setEditing('new')}>
+            + New filter
+          </button>
+        </div>
+      </section>
       {sections.map((section) => (
         <section key={section.title}>
           <h2>{section.title}</h2>
           <div className="summary-grid">
             {section.bars
               .filter((b) => b.total > 0)
-              .map((b) => {
-                const percent = Math.round((b.owned / b.total) * 100);
-                return (
-                  <Link
-                    key={b.label}
-                    to="/"
-                    className="summary-card"
-                    title="Show the ones you're missing"
-                    onClick={() => onShowMissing(b.filters)}
-                  >
-                    <span className="summary-label">{b.label}</span>
-                    <span className="summary-count">{b.owned}/{b.total}</span>
-                    <strong className="summary-percent">{percent}%</strong>
-                    <span className="summary-track">
-                      <span style={{ width: `${percent}%` }} />
-                    </span>
-                  </Link>
-                );
-              })}
+              .map((b) => (
+                <Fragment key={b.label}>{card(b)}</Fragment>
+              ))}
           </div>
         </section>
       ))}
+      {editing && (
+        <SummaryFilterForm
+          initial={editing === 'new' ? undefined : editing}
+          variants={allVariants}
+          onSave={save}
+          onCancel={() => setEditing(null)}
+        />
+      )}
     </div>
   );
 }

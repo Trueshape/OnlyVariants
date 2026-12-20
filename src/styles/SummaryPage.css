@@ -36,9 +36,107 @@
   border-color: #5b7cfa;
 }
 
-/* The overall total takes a whole row. */
-.summary section:first-child .summary-card {
+.summary-custom {
+  position: relative;
+  display: grid;
+}
+
+/* Edit and delete, over the top right corner of a custom bar. */
+.summary-tools {
+  position: absolute;
+  top: 0.2cqw;
+  right: 0.3cqw;
+  display: flex;
+  opacity: 0;
+}
+
+.summary-custom:hover .summary-tools,
+.summary-custom:focus-within .summary-tools {
+  opacity: 1;
+}
+
+.summary-tools button {
+  padding: 0.2cqw;
+  background: #161920;
+  border: 0;
+  color: #7d8493;
+  cursor: pointer;
+}
+
+.summary-tools button:hover {
+  color: #f2f3f5;
+}
+
+.summary-tools svg {
+  display: block;
+  width: 1cqw;
+  height: 1cqw;
+}
+
+.summary-add {
+  place-content: center;
+  min-height: 4.5cqw;
+  border-style: dashed;
+  font: inherit;
+  font-size: 1.2cqw;
+  color: #7d8493;
+  cursor: pointer;
+}
+
+.summary-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 60%);
+}
+
+.summary-dialog form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1cqw;
+  width: 50cqw;
+  padding: 1.6cqw;
+  background: #161920;
+  border: 1px solid #23262e;
+  border-radius: 1cqw;
+  font-size: 1.2cqw;
+  color: #f2f3f5;
+}
+
+.summary-dialog label {
+  display: grid;
+  gap: 0.3cqw;
+  min-width: 0;
+}
+
+.summary-dialog input,
+.summary-dialog select,
+.summary-dialog button {
+  min-width: 0;
+  padding: 0.5cqw 0.7cqw;
+  background: #0f1115;
+  border: 1px solid #23262e;
+  border-radius: 0.5cqw;
+  font: inherit;
+  color: inherit;
+}
+
+.summary-dialog-actions {
   grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6cqw;
+}
+
+.summary-dialog button {
+  cursor: pointer;
+}
+
+.summary-dialog button:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .summary-label {

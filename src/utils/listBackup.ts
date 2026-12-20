@@ -15,6 +15,7 @@ const FIXED_KEYS = [
   'marvelSnapStatusStyles',
   'marvelSnapBadgeColors',
   'marvelSnapCardFrame',
+  'marvelSnapSummaryFilters',
 ];
 
 const isBackupKey = (k: string) => FIXED_KEYS.includes(k) || k.startsWith('marvelSnapList:');

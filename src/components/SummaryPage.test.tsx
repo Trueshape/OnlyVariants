@@ -6,7 +6,10 @@ import { MemoryRouter } from 'react-router-dom';
 import SummaryPage from './SummaryPage';
 import type { Variant } from '../types/variant';
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 const card = (id: string, over: Partial<Variant> = {}): Variant => ({
   id,
@@ -36,5 +39,35 @@ describe('SummaryPage', () => {
     expect(bundle).toHaveTextContent('50%');
     fireEvent.click(bundle);
     expect(onShowMissing).toHaveBeenCalledWith({ sourceFilter: 'Bundle' });
+    expect(screen.queryByText('All variants')).not.toBeInTheDocument();
+  });
+
+  it('saves a named filter combining several filters, then renames it', () => {
+    const onShowMissing = vi.fn();
+    render(
+      <MemoryRouter>
+        <SummaryPage
+          allVariants={[card('a'), card('b', { rarity: 'Ultimate' }), card('c', { source: 'Promo' })]}
+          ownedIds={new Set(['a'])}
+          onShowMissing={onShowMissing}
+        />
+      </MemoryRouter>
+    );
+    fireEvent.click(screen.getByRole('button', { name: '+ New filter' }));
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'My bundles' } });
+    fireEvent.change(screen.getByLabelText('Source'), { target: { value: 'Bundle' } });
+    fireEvent.change(screen.getByLabelText('Rarity'), { target: { value: 'Rare' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    const mine = screen.getByText('My bundles').closest('a')!;
+    expect(mine).toHaveTextContent('1/1');
+    fireEvent.click(mine);
+    expect(onShowMissing).toHaveBeenCalledWith({ sourceFilter: 'Bundle', rarityFilter: 'Rare' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit My bundles' }));
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Rare bundles' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByText('Rare bundles')).toBeInTheDocument();
+    expect(localStorage.getItem('marvelSnapSummaryFilters')).toContain('Rare bundles');
   });
 });
