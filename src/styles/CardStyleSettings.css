@@ -52,7 +52,7 @@
 
 .css-row {
   display: grid;
-  grid-template-columns: 1fr 1.4fr 2.2fr 1.1fr 0.9fr;
+  grid-template-columns: 1fr 1.4fr 2.2fr 1.1fr 30px;
   gap: 1rem;
   align-items: center;
   padding: 0.85rem 1.1rem;
@@ -202,42 +202,8 @@
   cursor: pointer;
 }
 
-.css-preview-cell {
+.css-reset-cell {
   justify-content: flex-end;
-}
-
-.css-preview-swatch {
-  position: relative;
-  width: 56px;
-  height: 40px;
-  border-radius: 0.4rem;
-  border: 2px solid #2a2e37;
-  background: linear-gradient(135deg, #2a2e38 0%, #1c1f26 100%);
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-/* No status border shows on cards while "Card border" is off. */
-.app:not(.card-border) .css-preview-swatch {
-  border-color: #2a2e37 !important;
-}
-
-.css-preview-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 30%;
-}
-
-.css-preview-ribbon {
-  position: absolute;
-  top: 4px;
-  left: -14px;
-  width: 46px;
-  height: 12px;
-  transform: rotate(-45deg);
-  transform-origin: center;
 }
 
 .css-reset-btn {
@@ -283,7 +249,7 @@
     display: none;
   }
 
-  .css-preview-cell {
+  .css-reset-cell {
     justify-content: flex-start;
   }
 }

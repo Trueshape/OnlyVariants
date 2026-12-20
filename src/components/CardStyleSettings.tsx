@@ -4,7 +4,6 @@ import type { Variant } from '../types/variant';
 import type { TabDef } from '../hooks/useTabs';
 import type { IndicatorStyle, StatusStyle, UseStatusStyles } from '../hooks/useStatusStyles';
 import type { CardFrame } from '../hooks/useCardFrame';
-import { hexToRgba } from '../utils/color';
 import CardStylePreview from './CardStylePreview';
 import '../styles/CardStyleSettings.css';
 
@@ -70,7 +69,7 @@ export default function CardStyleSettings({
             <span>Border</span>
             <span>Indicator</span>
             <span>Hide on</span>
-            <span>Preview</span>
+            <span />
           </div>
           {rows.map((row) => (
             <StatusRowEditor
@@ -204,15 +203,7 @@ function StatusRowEditor({ rowKey, label, allTabs, statusStyles, onInteract }: S
         </details>
       </div>
 
-      <div className="css-cell css-preview-cell">
-        <div className="css-preview-swatch" style={{ borderColor: style.border.enabled ? style.border.color : '#2a2e37' }}>
-          {style.indicator.style !== 'none' && (
-            <div
-              className={style.indicator.style === 'ribbon' ? 'css-preview-ribbon' : 'css-preview-bar'}
-              style={{ background: hexToRgba(style.indicator.color, style.indicator.opacity) }}
-            />
-          )}
-        </div>
+      <div className="css-cell css-reset-cell">
         <button
           type="button"
           className="css-reset-btn"
