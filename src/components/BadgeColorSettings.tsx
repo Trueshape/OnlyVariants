@@ -35,10 +35,6 @@ export default function BadgeColorSettings({ badgeColors }: BadgeColorSettingsPr
   return (
     <div className="badge-color-settings">
       <h2>Badge colors</h2>
-      <p className="bcs-desc">
-        Pick a color for each badge a card can show. Changes apply immediately and are saved on
-        this device.
-      </p>
 
       <div className="bcs-table">
         <div className="bcs-row bcs-row-head">

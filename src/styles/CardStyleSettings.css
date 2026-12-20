@@ -1,15 +1,7 @@
 .css-header h2 {
   font-size: 1.1rem;
-  margin: 0 0 0.5rem 0;
+  margin: 0 0 1rem 0;
   color: #f2f3f5;
-}
-
-.css-header p {
-  margin: 0 0 1.5rem 0;
-  color: #9aa0ab;
-  font-size: 0.9rem;
-  max-width: 68ch;
-  line-height: 1.5;
 }
 
 .css-table {

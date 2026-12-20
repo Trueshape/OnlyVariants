@@ -27,15 +27,6 @@ export default function CardStyleSettings({ allTabs, listTabs, statusStyles }: C
     <div className="card-style-settings">
       <div className="css-header">
         <h2>Card styles</h2>
-        <p>
-          Choose how each status marks a card: a border color, and/or a ribbon or bar with its
-          own color and transparency. Nothing is on by default - turn on what you want here. A
-          card matching more than one status shows just one border and one indicator - list-based
-          ones take priority over Owned/Unowned. "Hide on" lets you suppress a status while
-          browsing specific tabs (e.g. hide Owned's border while viewing the Owned tab, since
-          every card there already matches it). Changes apply immediately and are saved on this
-          device.
-        </p>
       </div>
 
       <div className="css-table">
