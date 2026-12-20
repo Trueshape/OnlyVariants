@@ -143,6 +143,20 @@ describe('VariantCard', () => {
     expect(screen.getByText('Unreleased')).toBeInTheDocument();
   });
 
+  it.each([
+    ['bar', '2999-01-05T12:00:00Z', 'Unreleased · Jan 5, 2999'],
+    ['bar', `${new Date().getFullYear()}-01-05T12:00:00Z`, 'Unreleased · Jan 5'],
+    ['ribbon', '2999-01-05T12:00:00Z', 'Unreleased'],
+  ] as const)('labels the Unreleased %s for release date %s', (style, releaseDate, label) => {
+    const config = makeConfig({
+      styles: {
+        unreleased: { ...DEFAULT_STYLE, indicator: { style, color: '#e74c3c', opacity: 0.75 } },
+      },
+    });
+    renderCard(makeVariant({ releaseStatus: 'unreleased', releaseDate }), { activeViewId: 'all' }, config);
+    expect(screen.getByText(label)).toBeInTheDocument();
+  });
+
   it('never shows the Unreleased indicator on the Upcoming page', () => {
     const config = makeConfig({
       styles: {

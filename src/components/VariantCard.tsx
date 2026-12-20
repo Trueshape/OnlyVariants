@@ -88,6 +88,17 @@ const VariantCardView = memo(function VariantCardView({
   const isHiddenHere = (key: string) =>
     !!activeViewId && statusGet(key).hiddenOnTabs.includes(activeViewId);
 
+  // The bar also says when the card comes out, if known. The year is only
+  // spelled out when it isn't the current one.
+  const releaseDate = new Date(variant.releaseDate || '');
+  const releaseLabel = isNaN(releaseDate.getTime())
+    ? ''
+    : ` · ${releaseDate.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: releaseDate.getFullYear() === new Date().getFullYear() ? undefined : 'numeric',
+      })}`;
+
   // At most one indicator (ribbon or bar) shows at a time. List tabs are
   // checked first, in tab-bar order (the user's own drag-and-drop ordering
   // already expresses their priority), then "unreleased"; the first one
@@ -108,6 +119,11 @@ const VariantCardView = memo(function VariantCardView({
     .filter((c) => c.active)
     .map((c) => ({ ...c, config: statusGet(c.key).indicator }))
     .find((c) => c.config.style !== 'none');
+  // The corner ribbon is too short to fit a date.
+  const indicatorText =
+    activeIndicator?.key === 'unreleased' && activeIndicator.config.style === 'bar'
+      ? activeIndicator.label + releaseLabel
+      : activeIndicator?.label;
 
   // Same one-at-a-time rule for the card border, but with owned/unowned as
   // the fallback after every list: a card that also matches an enabled list
@@ -172,9 +188,9 @@ const VariantCardView = memo(function VariantCardView({
           <div
             className={activeIndicator.config.style === 'ribbon' ? 'card-hero-ribbon' : 'card-hero-status-bar'}
             style={{ background: hexToRgba(activeIndicator.config.color, activeIndicator.config.opacity) }}
-            title={activeIndicator.label}
+            title={indicatorText}
           >
-            <span>{activeIndicator.label}</span>
+            <span>{indicatorText}</span>
           </div>
         )}
       </div>
