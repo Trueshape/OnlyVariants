@@ -246,6 +246,11 @@ export default function VariantsList({
     sortBy,
   ]);
 
+  const filteredOwnership = useMemo(() => {
+    const released = filteredVariants.filter((v) => v.releaseStatus === 'released');
+    return { owned: released.filter((v) => ownedIds.has(v.id)).length, released: released.length };
+  }, [filteredVariants, ownedIds]);
+
   // Stable callbacks for the cards (VariantCard is memoized): a new function
   // per render would make every card re-render on any change here.
   const filteredRef = useRef(filteredVariants);
@@ -334,6 +339,7 @@ export default function VariantsList({
         hasActiveFilters={view.hasActiveFilters}
         onClearFilters={view.clearFilters}
         filteredCount={filteredVariants.length}
+        filteredOwnership={filteredOwnership}
         activeTabTotal={activeTabTotal}
         cardColumns={cardColumns}
         badgeColors={badgeColors}

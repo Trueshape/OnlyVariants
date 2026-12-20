@@ -35,6 +35,8 @@ interface VariantsFilterBarProps {
   hasActiveFilters: boolean;
   onClearFilters: () => void;
   filteredCount: number;
+  /** Among the filtered cards that are out: how many there are and are owned. */
+  filteredOwnership: { owned: number; released: number };
   activeTabTotal: number;
   cardColumns: CardColumns;
   badgeColors: UseBadgeColors;
@@ -66,6 +68,7 @@ export default function VariantsFilterBar({
   hasActiveFilters,
   onClearFilters,
   filteredCount,
+  filteredOwnership,
   activeTabTotal,
   cardColumns,
   badgeColors,
@@ -194,6 +197,12 @@ export default function VariantsFilterBar({
                 </button>
               )}
               Showing: <strong>{filteredCount}</strong> of {activeTabTotal}
+              {filteredOwnership.released > 0 && (
+                <span>
+                  {' · '}Owned: {filteredOwnership.owned} of {filteredOwnership.released} (
+                  <strong>{Math.round((filteredOwnership.owned / filteredOwnership.released) * 100)}%</strong>)
+                </span>
+              )}
             </div>
             <CardScaleControl cardColumns={cardColumns} />
           </div>
