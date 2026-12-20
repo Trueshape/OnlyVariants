@@ -3,7 +3,7 @@ import { defineConfig, type Plugin } from 'vite';
 
 // With ONLYVARIANTS_AUTOCLOSE set (by "Avvia OnlyVariants.bat"), the server
 // quits once every page of the site has been closed, taking its console window
-// with it. A few empty checks in a row are needed, so a reload doesn't count.
+// with it. It waits one second (five checks), so a reload doesn't count.
 function exitWhenPageClosed(): Plugin {
   return {
     name: 'exit-when-page-closed',
@@ -11,14 +11,16 @@ function exitWhenPageClosed(): Plugin {
       if (!process.env.ONLYVARIANTS_AUTOCLOSE) return;
       let opened = false;
       let emptyChecks = 0;
-      setInterval(() => {
+      const timer = setInterval(() => {
         if (server.ws.clients.size > 0) {
           opened = true;
           emptyChecks = 0;
         } else if (opened && ++emptyChecks >= 5) {
           process.exit(0);
         }
-      }, 1000);
+      }, 200);
+      // Vite builds a new server when this file changes; drop the old timer.
+      server.httpServer?.on('close', () => clearInterval(timer));
     },
   };
 }
