@@ -7,6 +7,7 @@ import TabBar from './TabBar';
 import VariantCard from './VariantCard';
 import VariantsFilterBar from './VariantsFilterBar';
 import { compareByPrice } from '../utils/tierPrices';
+import { compareByRelease } from '../utils/releaseSort';
 import { VAULT_SOURCE_LABEL } from '../utils/vaultFilter';
 import LightboxHost from './LightboxHost';
 import { openLightbox } from './lightboxStore';
@@ -181,20 +182,9 @@ export default function VariantsList({
         sorted.sort((a, b) => b.cardName.localeCompare(a.cardName));
         break;
       case 'date-newest':
-      case 'date-oldest': {
-        // Unreleased cards (dated or not) always go last in both directions;
-        // among them, dated ones come before undated ones.
-        const dir = sortBy === 'date-newest' ? -1 : 1;
-        const isOut = (v: Variant) => v.releaseStatus === 'released';
-        sorted.sort((a, b) => {
-          if (isOut(a) !== isOut(b)) return isOut(a) ? -1 : 1;
-          if (!a.releaseDate && !b.releaseDate) return 0;
-          if (!a.releaseDate) return 1;
-          if (!b.releaseDate) return -1;
-          return dir * (new Date(a.releaseDate).getTime() - new Date(b.releaseDate).getTime());
-        });
+      case 'date-oldest':
+        sorted.sort((a, b) => compareByRelease(a, b, sortBy === 'date-newest'));
         break;
-      }
       case 'rarity':
         sorted.sort(
           (a, b) =>
