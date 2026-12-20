@@ -82,4 +82,16 @@ describe('useListView', () => {
     rerender({ tabId: 'all' });
     expect(result.current.sortBy).toBe('rarity');
   });
+
+  it('ignores the release choice on the tabs that have no buttons for it', () => {
+    const { result, rerender } = renderHook(({ tabId }) => useListView(tabId), {
+      initialProps: { tabId: 'all' },
+    });
+    act(() => result.current.setReleaseFilter('unreleased'));
+    rerender({ tabId: 'owned' });
+    expect(result.current.releaseFilter).toBe('all');
+    expect(result.current.showReleaseFilter).toBe(false);
+    rerender({ tabId: 'all' });
+    expect(result.current.releaseFilter).toBe('unreleased');
+  });
 });

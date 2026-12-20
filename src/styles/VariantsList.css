@@ -430,3 +430,11 @@
 .release-chip {
   padding: 0.25rem 0.7rem;
 }
+
+/* One height for the search bar, the menus and the sort box. */
+.filter-field .search-bar,
+.filter-field select,
+.filter-field .multi-select-open {
+  box-sizing: border-box;
+  height: 2.375rem;
+}

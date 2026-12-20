@@ -63,6 +63,7 @@ export interface UseListView {
   sortBy: SortOption;
   setSortBy: (v: SortOption) => void;
   releaseFilter: ReleaseFilter;
+  showReleaseFilter: boolean;
   setReleaseFilter: (v: ReleaseFilter) => void;
   /** A named filter opened from the Summary page. */
   customFilter: SummaryFilters['customFilter'];
@@ -156,6 +157,11 @@ export function useListView(activeTabId: string): UseListView {
     releaseFilter,
   ]);
 
+  // In Owned everything is out and in Unreleased nothing is: no buttons there,
+  // and a choice made elsewhere doesn't apply.
+  const showReleaseFilter = activeTabId !== 'owned' && activeTabId !== 'unreleased';
+  const release = showReleaseFilter ? releaseFilter : 'all';
+
   const hasActiveFilters =
     characterFilter.length > 0 ||
     artistFilter.length > 0 ||
@@ -165,7 +171,7 @@ export function useListView(activeTabId: string): UseListView {
     vaultQualityFilter !== 'all' ||
     !!searchQuery ||
     !!customFilter ||
-    releaseFilter !== 'all';
+    release !== 'all';
 
   const clearFilters = () => {
     setSearchQuery('');
@@ -196,7 +202,8 @@ export function useListView(activeTabId: string): UseListView {
     setVaultQualityFilter,
     sortBy,
     setSortBy,
-    releaseFilter,
+    releaseFilter: release,
+    showReleaseFilter,
     setReleaseFilter,
     customFilter,
     clearCustomFilter: () => setCustomFilter(undefined),

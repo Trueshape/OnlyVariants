@@ -270,6 +270,7 @@ export default function VariantsList({
         onSortByChange={view.setSortBy}
         isOwnedTab={isOwnedTab}
         releaseFilter={releaseFilter}
+        showReleaseFilter={view.showReleaseFilter}
         onReleaseFilterChange={view.setReleaseFilter}
         hasActiveFilters={view.hasActiveFilters}
         onClearFilters={view.clearFilters}

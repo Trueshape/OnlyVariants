@@ -29,6 +29,7 @@ function baseProps() {
       rarity: [{ value: 'Rare', hint: '1/1' }],
     },
     releaseFilter: 'all' as const,
+    showReleaseFilter: true,
     onReleaseFilterChange: vi.fn(),
     searchQuery: '',
     onSearchQueryChange: vi.fn(),

@@ -14,6 +14,7 @@ interface VariantsFilterBarProps {
   /** Entries of each menu, with their numbers for the current filters. */
   options: Record<Facet, FacetOption[]>;
   releaseFilter: ReleaseFilter;
+  showReleaseFilter: boolean;
   onReleaseFilterChange: (v: ReleaseFilter) => void;
   searchQuery: string;
   onSearchQueryChange: (v: string) => void;
@@ -45,6 +46,7 @@ interface VariantsFilterBarProps {
 export default function VariantsFilterBar({
   options,
   releaseFilter,
+  showReleaseFilter,
   onReleaseFilterChange,
   searchQuery,
   onSearchQueryChange,
@@ -179,19 +181,21 @@ export default function VariantsFilterBar({
 
         <div className="rarity-filter-row-inline">
           <div className="rarity-row-content">
-            <div className="rarity-chips" role="group" aria-label="Release status">
-              {(['all', 'released', 'unreleased'] as const).map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  className={`rarity-chip release-chip ${releaseFilter === value ? 'active' : ''}`}
-                  aria-pressed={releaseFilter === value}
-                  onClick={() => onReleaseFilterChange(value)}
-                >
-                  {value[0].toUpperCase() + value.slice(1)}
-                </button>
-              ))}
-            </div>
+            {showReleaseFilter && (
+              <div className="rarity-chips" role="group" aria-label="Release status">
+                {(['all', 'released', 'unreleased'] as const).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className={`rarity-chip release-chip ${releaseFilter === value ? 'active' : ''}`}
+                    aria-pressed={releaseFilter === value}
+                    onClick={() => onReleaseFilterChange(value)}
+                  >
+                    {value[0].toUpperCase() + value.slice(1)}
+                  </button>
+                ))}
+              </div>
+            )}
             {filteredOwnership.released > 0 && (
               <div className="owned-share">
                 You own <strong>{Math.round((filteredOwnership.owned / filteredOwnership.released) * 100)}%</strong> of
