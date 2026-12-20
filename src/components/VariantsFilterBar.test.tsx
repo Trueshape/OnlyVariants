@@ -13,13 +13,6 @@ const cardColumns = {} as CardColumns;
 
 // Labels aren't wired to their <select> via htmlFor/id (purely visual
 // layout), so look the field up by its label text instead of by role.
-function selectFor(labelText: string): HTMLSelectElement {
-  const label = screen.getByText(labelText);
-  const select = label.closest('.filter-field')?.querySelector('select');
-  if (!select) throw new Error(`no <select> found for label "${labelText}"`);
-  return select;
-}
-
 function baseProps() {
   return {
     searchQuery: '',
@@ -34,7 +27,7 @@ function baseProps() {
     themeFilter: 'all',
     onThemeFilterChange: vi.fn(),
     themeOptions: ['Cyber'],
-    sourceFilter: 'all',
+    sourceFilter: [] as string[],
     onSourceFilterChange: vi.fn(),
     sourceOptions: ['General Pool', VAULT_SOURCE_LABEL],
     rarityFilter: 'all',
@@ -101,19 +94,23 @@ describe('VariantsFilterBar', () => {
     const { rerender } = render(<VariantsFilterBar {...props} />);
     expect(screen.queryByText('Filter by Vault quality')).not.toBeInTheDocument();
 
-    rerender(<VariantsFilterBar {...props} sourceFilter={VAULT_SOURCE_LABEL} />);
+    rerender(<VariantsFilterBar {...props} sourceFilter={[VAULT_SOURCE_LABEL]} />);
     expect(screen.getByText('Filter by Vault quality')).toBeInTheDocument();
     for (const tier of VAULT_QUALITIES) {
       expect(screen.getByRole('button', { name: tier })).toBeInTheDocument();
     }
   });
 
-  it('clears the Vault quality filter when switching away from the Vault source', () => {
+  it('adds sources and clears the Vault quality when the Vault is unchecked', () => {
     const props = baseProps();
-    props.sourceFilter = VAULT_SOURCE_LABEL;
+    props.sourceFilter = [VAULT_SOURCE_LABEL];
     render(<VariantsFilterBar {...props} />);
-    fireEvent.change(selectFor('Source'), { target: { value: 'General Pool' } });
-    expect(props.onSourceFilterChange).toHaveBeenCalledWith('General Pool');
+    fireEvent.click(screen.getByRole('button', { name: 'Source' }));
+    fireEvent.click(screen.getByLabelText('General Pool'));
+    expect(props.onSourceFilterChange).toHaveBeenCalledWith([VAULT_SOURCE_LABEL, 'General Pool']);
+    expect(props.onVaultQualityFilterChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByLabelText(VAULT_SOURCE_LABEL));
+    expect(props.onSourceFilterChange).toHaveBeenLastCalledWith([]);
     expect(props.onVaultQualityFilterChange).toHaveBeenCalledWith('all');
   });
 });

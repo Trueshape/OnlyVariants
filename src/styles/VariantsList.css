@@ -390,3 +390,61 @@
 .search-select-list small {
   color: #7d8493;
 }
+
+/* Source: several choices at once. */
+.multi-select {
+  position: relative;
+  min-width: 0;
+}
+
+.multi-select-open {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  background: #0f1115;
+  border: 1px solid #23262e;
+  border-radius: 0.5rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: #f2f3f5;
+  cursor: pointer;
+}
+
+.multi-select-open span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.multi-select-list {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  min-width: 100%;
+  width: max-content;
+  max-height: 20rem;
+  overflow-y: auto;
+  background: #161920;
+  border: 1px solid #23262e;
+  border-radius: 0.5rem;
+}
+
+.multi-select-list label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  text-transform: none;
+  letter-spacing: normal;
+  color: #f2f3f5;
+  cursor: pointer;
+}
+
+.multi-select-list label:hover {
+  background: #23262e;
+}

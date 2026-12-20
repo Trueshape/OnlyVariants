@@ -23,7 +23,8 @@ interface SavedView {
   characterFilter?: string;
   artistFilter?: string;
   themeFilter?: string;
-  sourceFilter?: string;
+  /** A single name (or 'all') when written by a Summary bar or an older version. */
+  sourceFilter?: string | string[];
   rarityFilter?: string;
   vaultQualityFilter?: string;
   sortBy?: SortOption;
@@ -47,8 +48,9 @@ export interface UseListView {
   setArtistFilter: (v: string) => void;
   themeFilter: string;
   setThemeFilter: (v: string) => void;
-  sourceFilter: string;
-  setSourceFilter: (v: string) => void;
+  /** Chosen sources; none means all. */
+  sourceFilter: string[];
+  setSourceFilter: (v: string[]) => void;
   rarityFilter: string;
   setRarityFilter: (v: string) => void;
   vaultQualityFilter: string;
@@ -74,7 +76,7 @@ export function useListView(activeTabId: string): UseListView {
   const [characterFilter, setCharacterFilter] = useState(saved.characterFilter ?? 'all');
   const [artistFilter, setArtistFilter] = useState(saved.artistFilter ?? 'all');
   const [themeFilter, setThemeFilter] = useState(saved.themeFilter ?? 'all');
-  const [sourceFilter, setSourceFilter] = useState(saved.sourceFilter ?? 'all');
+  const [sourceFilter, setSourceFilter] = useState(() => [saved.sourceFilter ?? []].flat().filter((s) => s !== 'all'));
   const [rarityFilter, setRarityFilter] = useState(saved.rarityFilter ?? 'all');
   const [vaultQualityFilter, setVaultQualityFilter] = useState(saved.vaultQualityFilter ?? 'all');
   const [customFilter, setCustomFilter] = useState(saved.customFilter);
@@ -148,7 +150,7 @@ export function useListView(activeTabId: string): UseListView {
     characterFilter !== 'all' ||
     artistFilter !== 'all' ||
     themeFilter !== 'all' ||
-    sourceFilter !== 'all' ||
+    sourceFilter.length > 0 ||
     rarityFilter !== 'all' ||
     vaultQualityFilter !== 'all' ||
     !!searchQuery ||
@@ -159,7 +161,7 @@ export function useListView(activeTabId: string): UseListView {
     setCharacterFilter('all');
     setArtistFilter('all');
     setThemeFilter('all');
-    setSourceFilter('all');
+    setSourceFilter([]);
     setRarityFilter('all');
     setVaultQualityFilter('all');
     setCustomFilter(undefined);

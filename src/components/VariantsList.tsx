@@ -154,17 +154,18 @@ export default function VariantsList({
       if (themeFilter !== 'all') {
         variants = variants.filter((v) => v.variantName === themeFilter);
       }
-      if (sourceFilter !== 'all') {
-        variants =
-          sourceFilter === VAULT_SOURCE_LABEL
-            ? variants.filter((v) => !!v.vaultQuality)
-            : variants.filter((v) => v.source === sourceFilter);
+      if (sourceFilter.length) {
+        variants = variants.filter((v) =>
+          sourceFilter.some((s) => (s === VAULT_SOURCE_LABEL ? !!v.vaultQuality : v.source === s))
+        );
       }
       if (rarityFilter !== 'all') {
         variants = variants.filter((v) => (v.rarity || 'Unknown') === rarityFilter);
       }
       if (vaultQualityFilter !== 'all') {
-        variants = variants.filter((v) => v.vaultQuality === vaultQualityFilter);
+        variants = variants.filter(
+          (v) => v.vaultQuality === vaultQualityFilter || (!!v.source && sourceFilter.includes(v.source))
+        );
       }
 
       if (searchQuery) {
@@ -279,14 +280,14 @@ export default function VariantsList({
   }, []);
   const filterBySource = useCallback(
     (source: string) => {
-      setSourceFilter(source);
+      setSourceFilter([source]);
       setVaultQualityFilter('all');
     },
     [setSourceFilter, setVaultQualityFilter]
   );
   const filterByVaultQuality = useCallback(
     (quality: string) => {
-      setSourceFilter(VAULT_SOURCE_LABEL);
+      setSourceFilter([VAULT_SOURCE_LABEL]);
       setVaultQualityFilter(quality);
     },
     [setSourceFilter, setVaultQualityFilter]

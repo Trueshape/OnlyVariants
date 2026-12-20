@@ -5,6 +5,7 @@ import { VAULT_QUALITIES, type UseBadgeColors } from '../hooks/useBadgeColors';
 import { badgeStyle } from '../utils/color';
 import { VAULT_SOURCE_LABEL } from '../utils/vaultFilter';
 import CardScaleControl from './CardScaleControl';
+import MultiSelect from './MultiSelect';
 import SearchSelect from './SearchSelect';
 
 const RARITY_TIERS = ['Rare', 'SuperRare', 'Ultimate', 'Spotlight', 'Unknown'];
@@ -23,8 +24,8 @@ interface VariantsFilterBarProps {
   themeFilter: string;
   onThemeFilterChange: (v: string) => void;
   themeOptions: string[];
-  sourceFilter: string;
-  onSourceFilterChange: (v: string) => void;
+  sourceFilter: string[];
+  onSourceFilterChange: (v: string[]) => void;
   sourceOptions: string[];
   rarityFilter: string;
   onRarityFilterChange: (v: string) => void;
@@ -140,20 +141,16 @@ export default function VariantsFilterBar({
 
           <div className="filter-field">
             <label>Source</label>
-            <select
-              value={sourceFilter}
-              onChange={(e) => {
-                onSourceFilterChange(e.target.value);
-                if (e.target.value !== VAULT_SOURCE_LABEL) onVaultQualityFilterChange('all');
+            <MultiSelect
+              label="Source"
+              allLabel="All sources"
+              values={sourceFilter}
+              options={sourceOptions}
+              onChange={(values) => {
+                onSourceFilterChange(values);
+                if (!values.includes(VAULT_SOURCE_LABEL)) onVaultQualityFilterChange('all');
               }}
-            >
-              <option value="all">All sources</option>
-              {sourceOptions.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
           <div className="filter-field">
@@ -209,7 +206,7 @@ export default function VariantsFilterBar({
         </div>
       </div>
 
-      {sourceFilter === VAULT_SOURCE_LABEL && (
+      {sourceFilter.includes(VAULT_SOURCE_LABEL) && (
         <div className="rarity-filter-row">
           <span className="rarity-filter-label">Filter by Vault quality</span>
           <div className="rarity-chips">
