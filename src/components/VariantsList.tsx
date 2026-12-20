@@ -272,12 +272,11 @@ export default function VariantsList({
   ]);
 
   const filteredOwnership = useMemo(() => {
-    // Owned and Unowned would always read 100% and 0%: there the share is
-    // taken over every card the filters match.
-    const counted = isOwnedTab || activeTab.id === 'unowned' ? applyFilters(allVariants) : filteredVariants;
+    // Owned and Unowned would always read 100% and 0%: no share there.
+    const counted = isOwnedTab || activeTab.id === 'unowned' ? [] : filteredVariants;
     const released = counted.filter((v) => v.releaseStatus === 'released');
     return { owned: released.filter((v) => ownedIds.has(v.id)).length, released: released.length };
-  }, [filteredVariants, ownedIds, isOwnedTab, activeTab.id, applyFilters, allVariants]);
+  }, [filteredVariants, ownedIds, isOwnedTab, activeTab.id]);
 
   // Stable callbacks for the cards (VariantCard is memoized): a new function
   // per render would make every card re-render on any change here.
