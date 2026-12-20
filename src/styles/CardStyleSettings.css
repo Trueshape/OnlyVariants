@@ -217,6 +217,11 @@
   flex-shrink: 0;
 }
 
+/* No status border shows on cards while "Card border" is off. */
+.app:not(.card-border) .css-preview-swatch {
+  border-color: #2a2e37 !important;
+}
+
 .css-preview-bar {
   position: absolute;
   top: 0;

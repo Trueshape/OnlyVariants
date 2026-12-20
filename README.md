@@ -131,7 +131,7 @@ Tutto lo stato utente vive nel browser (nulla sul server).
 | `marvelSnapCardColumns` | carte per riga, valore separato per modalità normale e "hide details" (`{normal,compact}`) |
 | `marvelSnapStatusStyles` | bordo/indicatore/hide-on per stato, impostati da `/settings` |
 | `marvelSnapBadgeColors` | colore per badge (Source/Rarity/Artist/Theme/Vault Quality/Price/Bundle) |
-| `marvelSnapCardFrame` | sfondo e bordo grigio delle carte, impostati da `/settings` |
+| `marvelSnapCardFrame` | sfondo e bordo delle carte (se il bordo è spento non si vede nemmeno quello degli stati), impostati da `/settings` |
 | `marvelSnapOwned` / `marvelSnapAcquisitionDates` | cache dell'ultimo import |
 | `marvelSnapHideCardDetails` | toggle globale "nascondi nome/badge/info" |
 | `marvelSnapUnreleasedWishlistOnly` | toggle "Wishlist only" nella sezione Unreleased |

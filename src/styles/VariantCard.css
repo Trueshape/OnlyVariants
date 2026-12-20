@@ -18,8 +18,9 @@
   transform: translateY(-4px);
 }
 
-/* Optional panel and outline, turned on in Card styles. A status border color
-   is inline, so it still wins over the grey one. */
+/* Optional panel and border, turned on in Card styles. With the border on, a
+   status border color is inline and wins over the grey one; with it off, no
+   border shows at all, status colors included. */
 .app.card-bg .variant-card {
   background: #1c1f26;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
@@ -31,6 +32,10 @@
 
 .app.card-border .variant-card {
   border-color: #2a2e37;
+}
+
+.app:not(.card-border) .variant-card {
+  border-color: transparent !important;
 }
 
 .variant-card.unreleased {
