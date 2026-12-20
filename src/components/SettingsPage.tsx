@@ -6,6 +6,7 @@ import type { UseStatusStyles } from '../hooks/useStatusStyles';
 import type { UseBadgeColors } from '../hooks/useBadgeColors';
 import type { CardFrame } from '../hooks/useCardFrame';
 import { exportLists, importLists } from '../utils/listBackup';
+import SyncSettings from './SyncSettings';
 import CardStyleSettings from './CardStyleSettings';
 import BadgeColorSettings from './BadgeColorSettings';
 import '../styles/SettingsPage.css';
@@ -46,6 +47,8 @@ export default function SettingsPage({
   return (
     <div className="settings-page">
       <h1>Settings</h1>
+
+      <SyncSettings />
 
       <section className="settings-section">
         <h2>Backup</h2>

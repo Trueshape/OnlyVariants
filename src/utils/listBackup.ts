@@ -18,7 +18,7 @@ const FIXED_KEYS = [
   'marvelSnapSummaryFilters',
 ];
 
-const isBackupKey = (k: string) => FIXED_KEYS.includes(k) || k.startsWith('marvelSnapList:');
+export const isBackupKey = (k: string) => FIXED_KEYS.includes(k) || k.startsWith('marvelSnapList:');
 
 interface BackupFile {
   app: 'OnlyVariants';

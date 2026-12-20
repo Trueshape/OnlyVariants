@@ -52,3 +52,12 @@
   border-color: #667eea;
   color: #8fa1f7;
 }
+
+.settings-input {
+  padding: 0.5rem 0.75rem;
+  background: #0f1115;
+  border: 1px solid #2c303a;
+  border-radius: 0.5rem;
+  font: inherit;
+  color: #f2f3f5;
+}

@@ -1,0 +1,46 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { isSyncKey, mergeValue, sync } from './sync';
+
+const list = (...ids: string[]) => JSON.stringify(ids);
+
+describe('mergeValue', () => {
+  it('joins lists on the first sync', () => {
+    expect(mergeValue(undefined, list('a'), list('b'))).toBe(list('b', 'a'));
+  });
+
+  it('keeps additions and removals from both sides', () => {
+    expect(mergeValue(list('a', 'b'), list('a', 'b', 'c'), list('b', 'd'))).toBe(list('b', 'd', 'c'));
+  });
+
+  it('gives other values to the side that changed', () => {
+    expect(mergeValue('1', '2', '1')).toBe('2');
+    expect(mergeValue('1', '1', '2')).toBe('2');
+  });
+
+  it('leaves the view of this device alone', () => {
+    expect(isSyncKey('marvelSnapListView')).toBe(false);
+    expect(isSyncKey('marvelSnapSyncPassword')).toBe(false);
+    expect(isSyncKey('marvelSnapList:x')).toBe(true);
+    expect(isSyncKey('marvelSnapOwned')).toBe(true);
+  });
+});
+
+describe('sync', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.unstubAllGlobals();
+    vi.stubGlobal('window', { location: { hostname: 'localhost' } });
+  });
+
+  it('never wipes local lists when the database is empty', async () => {
+    localStorage.setItem('marvelSnapSyncBase', JSON.stringify({ marvelSnapWishlist: list('a') }));
+    localStorage.setItem('marvelSnapWishlist', list('a'));
+    const fetch = vi.fn(async (_url: string, init?: RequestInit) =>
+      new Response(JSON.stringify(init?.method === 'PUT' ? {} : { data: {} }))
+    );
+    vi.stubGlobal('fetch', fetch);
+    expect(await sync()).toBe(false);
+    expect(localStorage.getItem('marvelSnapWishlist')).toBe(list('a'));
+    expect(JSON.parse(String(fetch.mock.calls[1][1]!.body)).data.marvelSnapWishlist).toBe(list('a'));
+  });
+});

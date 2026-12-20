@@ -6,6 +6,6 @@ export default defineConfig({
     // test/setup.ts) is all the browser API they touch, so no jsdom.
     environment: 'node',
     setupFiles: ['./test/setup.ts'],
-    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.js'],
+    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.js', 'test/**/*.test.ts'],
   },
 });

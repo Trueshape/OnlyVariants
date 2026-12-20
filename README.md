@@ -141,3 +141,10 @@ Tutto lo stato utente vive nel browser (nulla sul server).
 
 React 18 + TypeScript, Vite, React Router, lucide-react per le icone.
 Lint con oxlint. Nessun framework CSS: CSS puro per componente.
+
+## Sincronizzazione (facoltativa)
+
+`api/sync.ts` (funzione Vercel) salva liste, impostazioni e carte possedute su un
+database Turso. Variabili d'ambiente da impostare su Vercel:
+`TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `SYNC_PASSWORD` (lunga e unica).
+Poi, in **Settings → Sync**, inserisci la password sul PC e sul sito online.

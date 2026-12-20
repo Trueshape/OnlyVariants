@@ -1,0 +1,147 @@
+// Keeps lists, settings and owned cards the same on the PC and the online site.
+import { isBackupKey } from './listBackup';
+
+const PASSWORD_KEY = 'marvelSnapSyncPassword';
+// What both sides held after the last sync: tells apart "changed here" from
+// "changed elsewhere".
+const BASE_KEY = 'marvelSnapSyncBase';
+
+// How a card list is scrolled and filtered stays per device.
+const DEVICE_KEYS = ['marvelSnapListView', 'marvelSnapCardColumns', 'marvelSnapHideCardDetails', 'marvelSnapUnreleasedWishlistOnly'];
+
+export const isSyncKey = (k: string) =>
+  !DEVICE_KEYS.includes(k) && (isBackupKey(k) || k === 'marvelSnapOwned' || k === 'marvelSnapAcquisitionDates');
+
+type Data = Record<string, string>;
+
+const API = () =>
+  window.location.hostname === 'localhost' ? 'https://only-variants.vercel.app/api/sync' : '/api/sync';
+
+function asList(value: string | undefined): unknown[] | null {
+  try {
+    const parsed: unknown = JSON.parse(value ?? '[]');
+    return Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+const idOf = (item: unknown) =>
+  item && typeof item === 'object' && 'id' in item ? String(item.id) : JSON.stringify(item);
+
+/**
+ * The value to keep for one key. Lists are merged item by item, so additions
+ * and removals from both sides survive; anything else goes to the side that
+ * changed. Without a base (first sync) lists are joined and the online value
+ * wins the rest.
+ */
+export function mergeValue(base: string | undefined, local: string | undefined, remote: string | undefined) {
+  if (local === remote) return local;
+  if (base !== undefined && local === base) return remote;
+  if (base !== undefined && remote === base) return local;
+  if (local === undefined) return remote;
+  if (remote === undefined) return local;
+  const [b, l, r] = [asList(base), asList(local), asList(remote)];
+  if (!b || !l || !r) return base === undefined ? remote : local;
+  const byId = (items: unknown[]) => new Map(items.map((i) => [idOf(i), i]));
+  const [bm, lm, rm] = [byId(b), byId(l), byId(r)];
+  const merged: unknown[] = [];
+  for (const id of new Set([...rm.keys(), ...lm.keys()])) {
+    // Known before and now missing on one side: it was removed there.
+    if (bm.has(id) && (!lm.has(id) || !rm.has(id))) continue;
+    const mine = lm.get(id);
+    const changedHere = mine !== undefined && JSON.stringify(mine) !== JSON.stringify(bm.get(id));
+    merged.push(changedHere && bm.has(id) ? mine : (rm.get(id) ?? mine));
+  }
+  return JSON.stringify(merged);
+}
+
+function readLocal(): Data {
+  const data: Data = {};
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && isSyncKey(key)) data[key] = localStorage.getItem(key)!;
+  }
+  return data;
+}
+
+function readBase(): Data {
+  try {
+    return JSON.parse(localStorage.getItem(BASE_KEY) ?? '{}');
+  } catch {
+    return {};
+  }
+}
+
+export const getSyncPassword = () => localStorage.getItem(PASSWORD_KEY) ?? '';
+
+export function setSyncPassword(password: string) {
+  localStorage.removeItem(BASE_KEY);
+  if (password) localStorage.setItem(PASSWORD_KEY, password);
+  else localStorage.removeItem(PASSWORD_KEY);
+}
+
+export const hasLocalChanges = () => {
+  const [local, base] = [readLocal(), readBase()];
+  return [...new Set([...Object.keys(local), ...Object.keys(base)])].some((k) => local[k] !== base[k]);
+};
+
+/** Pulls, merges and pushes. True when something on this device changed. */
+export async function sync(): Promise<boolean> {
+  const headers = {
+    Authorization: `Bearer ${encodeURIComponent(getSyncPassword())}`,
+    'Content-Type': 'application/json',
+  };
+  const response = await fetch(API(), { headers });
+  if (response.status === 401) throw new Error('Wrong password.');
+  if (!response.ok) throw new Error(`Sync isn't available (${response.status}).`);
+  const remote: Data = (await response.json()).data;
+
+  const local = readLocal();
+  // An empty database must never look like "everything was deleted".
+  const base = Object.keys(remote).length ? readBase() : {};
+  const next: Data = {};
+  const upload: Record<string, string | null> = {};
+  let changedHere = false;
+
+  for (const key of new Set([...Object.keys(local), ...Object.keys(remote)])) {
+    const value = mergeValue(base[key], local[key], remote[key]);
+    if (value !== undefined) next[key] = value;
+    if (value !== remote[key]) upload[key] = value ?? null;
+    if (value !== local[key]) {
+      changedHere = true;
+      if (value === undefined) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+    }
+  }
+
+  if (Object.keys(upload).length) {
+    const saved = await fetch(API(), { method: 'PUT', headers, body: JSON.stringify({ data: upload }) });
+    if (!saved.ok) throw new Error(`Sync couldn't save (${saved.status}).`);
+  }
+  localStorage.setItem(BASE_KEY, JSON.stringify(next));
+  return changedHere;
+}
+
+/**
+ * Syncs when the app opens or gets the focus back, and shortly after a change.
+ * The page reloads when something arrived from elsewhere.
+ */
+export function startSync() {
+  let busy = false;
+  const go = async () => {
+    if (busy || !getSyncPassword()) return;
+    busy = true;
+    try {
+      if (await sync()) window.location.reload();
+    } catch {
+      // Offline or not set up: everything keeps working from this browser.
+    } finally {
+      busy = false;
+    }
+  };
+  // The owned cards are written while the app loads, so look again shortly.
+  void go();
+  window.addEventListener('focus', () => void go());
+  window.setInterval(() => getSyncPassword() && hasLocalChanges() && void go(), 5000);
+}
