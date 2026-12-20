@@ -9,6 +9,7 @@ import VariantsFilterBar from './VariantsFilterBar';
 import { compareByPrice } from '../utils/tierPrices';
 import { compareByRelease } from '../utils/releaseSort';
 import { VAULT_SOURCE_LABEL } from '../utils/vaultFilter';
+import { matchesFilters } from '../utils/summaryFilters';
 import LightboxHost from './LightboxHost';
 import { openLightbox } from './lightboxStore';
 import type { CardColumns } from '../hooks/useCardColumns';
@@ -58,6 +59,7 @@ export default function VariantsList({
     sortBy,
     setSourceFilter,
     setVaultQualityFilter,
+    customFilter,
   } = view;
   const activeTab: TabDef = tabs.tabs.find((t) => t.id === activeTabId) ?? tabs.tabs[0];
 
@@ -186,6 +188,11 @@ export default function VariantsList({
       );
     }
 
+    if (customFilter) {
+      const inList = (key: string, id: string) => listStore.list(key).has(id);
+      variants = variants.filter((v) => matchesFilters(v, customFilter.filters, inList));
+    }
+
     const sorted = [...variants];
     switch (sortBy) {
       case 'name-asc':
@@ -244,6 +251,8 @@ export default function VariantsList({
     vaultQualityFilter,
     searchQuery,
     sortBy,
+    customFilter,
+    listStore,
   ]);
 
   const filteredOwnership = useMemo(() => {
@@ -344,6 +353,12 @@ export default function VariantsList({
         cardColumns={cardColumns}
         badgeColors={badgeColors}
       />
+
+      {customFilter && (
+        <button type="button" className="custom-filter-chip" onClick={view.clearCustomFilter}>
+          My filter: {customFilter.name} ×
+        </button>
+      )}
 
       <div className="variants-grid">
         {filteredVariants.length > 0 ? (

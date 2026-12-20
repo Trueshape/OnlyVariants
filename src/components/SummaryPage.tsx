@@ -9,6 +9,7 @@ import {
   matchesFilters,
   saveCustomFilters,
   type CustomFilter,
+  type FilterRules,
   type SummaryFilters,
 } from '../utils/summaryFilters';
 import SummaryFilterForm from './SummaryFilterForm';
@@ -19,18 +20,34 @@ export type { SummaryFilters };
 interface SummaryPageProps {
   allVariants: Variant[];
   ownedIds: Set<string>;
+  lists: { key: string; name: string; ids: string[] }[];
   onShowMissing: (filters: SummaryFilters) => void;
 }
 
 const RARITIES = ['Rare', 'SuperRare', 'Spotlight', 'Ultimate', 'Unknown'];
 
-export default function SummaryPage({ allVariants, ownedIds, onShowMissing }: SummaryPageProps) {
+export default function SummaryPage({ allVariants, ownedIds, lists, onShowMissing }: SummaryPageProps) {
   const [custom, setCustom] = useState(loadCustomFilters);
   // The filter being written: a new one, an existing one, or none.
   const [editing, setEditing] = useState<CustomFilter | 'new' | null>(null);
 
   // Cards that aren't out yet can't be owned, so they don't count.
   const released = useMemo(() => allVariants.filter((v) => v.releaseStatus === 'released'), [allVariants]);
+
+  const listSets = new Map(lists.map((l) => [l.key, new Set(l.ids)]));
+  const inList = (key: string, id: string) => !!listSets.get(key)?.has(id);
+  // The custom bar being dragged.
+  const [dragged, setDragged] = useState<string | null>(null);
+
+  // Dropping a bar on another one gives it that position.
+  const moveTo = (targetId: string) => {
+    const from = custom.findIndex((c) => c.id === dragged);
+    const to = custom.findIndex((c) => c.id === targetId);
+    if (from === -1 || to === -1 || from === to) return;
+    const next = custom.slice();
+    next.splice(to, 0, ...next.splice(from, 1));
+    update(next);
+  };
 
   const count = (label: string, filters: SummaryFilters, match: (v: Variant) => boolean) => {
     const cards = released.filter(match);
@@ -42,7 +59,7 @@ export default function SummaryPage({ allVariants, ownedIds, onShowMissing }: Su
     saveCustomFilters(list);
   };
 
-  const save = (name: string, filters: SummaryFilters) => {
+  const save = (name: string, filters: FilterRules) => {
     update(
       editing && editing !== 'new'
         ? custom.map((c) => (c.id === editing.id ? { ...c, name, filters } : c))
@@ -61,6 +78,7 @@ export default function SummaryPage({ allVariants, ownedIds, onShowMissing }: Su
       <Link
         to="/"
         className="summary-card"
+        draggable={false}
         title="Show the ones you're missing"
         onClick={() => onShowMissing(b.filters)}
       >
@@ -106,8 +124,26 @@ export default function SummaryPage({ allVariants, ownedIds, onShowMissing }: Su
         <h2>My filters</h2>
         <div className="summary-grid">
           {custom.map((c) => (
-            <div key={c.id} className="summary-custom">
-              {card(count(c.name, c.filters, (v) => matchesFilters(v, c.filters)))}
+            <div
+              key={c.id}
+              className="summary-custom"
+              draggable
+              onDragStart={(e) => {
+                e.dataTransfer?.setData('text/plain', c.id);
+                setDragged(c.id);
+              }}
+              onDragOver={(e) => dragged && e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                moveTo(c.id);
+              }}
+              onDragEnd={() => setDragged(null)}
+            >
+              {card(
+                count(c.name, { customFilter: { name: c.name, filters: c.filters } }, (v) =>
+                  matchesFilters(v, c.filters, inList)
+                )
+              )}
               <div className="summary-tools">
                 <button type="button" aria-label={`Edit ${c.name}`} title="Edit" onClick={() => setEditing(c)}>
                   <Pencil />
@@ -139,6 +175,7 @@ export default function SummaryPage({ allVariants, ownedIds, onShowMissing }: Su
         <SummaryFilterForm
           initial={editing === 'new' ? undefined : editing}
           variants={allVariants}
+          lists={lists}
           onSave={save}
           onCancel={() => setEditing(null)}
         />

@@ -305,3 +305,14 @@
   }
 
 }
+
+.custom-filter-chip {
+  margin-bottom: 0.75rem;
+  padding: 0.35rem 0.75rem;
+  background: #161920;
+  border: 1px solid #5b7cfa;
+  border-radius: 999px;
+  font: inherit;
+  color: #f2f3f5;
+  cursor: pointer;
+}

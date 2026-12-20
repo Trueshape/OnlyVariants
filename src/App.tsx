@@ -69,6 +69,11 @@ function App() {
   const wishlistIds = wishlistKey ? listStore.list(wishlistKey).ids : undefined;
   const listTabs = useMemo(() => tabs.tabs.filter((t) => t.kind !== 'view'), [tabs.tabs]);
 
+  const summaryLists = useMemo(
+    () => listTabs.map((t) => ({ key: t.listKey!, name: t.name, ids: listStore.list(t.listKey!).ids })),
+    [listTabs, listStore]
+  );
+
   // Owned and wishlisted are mutually exclusive: adding an owned card to the
   // wishlist is already blocked (VariantCard's context menu), but a card can
   // still cross over on its own - it was wishlisted before you got it, and a
@@ -183,7 +188,12 @@ function App() {
               <Route
                 path="/summary"
                 element={
-                  <SummaryPage allVariants={allVariants} ownedIds={ownedIds} onShowMissing={showMissing} />
+                  <SummaryPage
+                    allVariants={allVariants}
+                    ownedIds={ownedIds}
+                    lists={summaryLists}
+                    onShowMissing={showMissing}
+                  />
                 }
               />
               <Route
