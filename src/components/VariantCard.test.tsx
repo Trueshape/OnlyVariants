@@ -146,7 +146,7 @@ describe('VariantCard', () => {
   it.each([
     ['bar', '2999-01-05T12:00:00Z', 'Unreleased · Jan 5, 2999'],
     ['bar', `${new Date().getFullYear()}-01-05T12:00:00Z`, 'Unreleased · Jan 5'],
-    ['ribbon', '2999-01-05T12:00:00Z', 'Unreleased'],
+    ['ribbon', '2999-01-05T12:00:00Z', 'Jan 5, 2999'],
   ] as const)('labels the Unreleased %s for release date %s', (style, releaseDate, label) => {
     const config = makeConfig({
       styles: {
@@ -158,17 +158,18 @@ describe('VariantCard', () => {
   });
 
   it.each([
-    [0, 'Today'],
-    [1, 'In 1 day'],
-    [16, 'In 16 days'],
-  ])('counts down %i days to the release', (days, label) => {
+    ['bar', 0, 'Today'],
+    ['bar', 1, 'In 1 day'],
+    ['bar', 16, 'In 16 days'],
+    ['ribbon', 16, 'In 16 days'],
+  ] as const)('counts down on the %s, %i days to the release', (style, days, label) => {
     const release = new Date();
     release.setDate(release.getDate() + days);
     const config = makeConfig({
       styles: {
         unreleased: {
           ...DEFAULT_STYLE,
-          indicator: { style: 'bar', color: '#e74c3c', opacity: 0.75 },
+          indicator: { style, color: '#e74c3c', opacity: 0.75 },
           releaseInfo: 'countdown',
         },
       },

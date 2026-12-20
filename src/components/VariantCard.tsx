@@ -33,25 +33,26 @@ interface VariantCardProps {
 }
 
 
-// Text of the Unreleased bar. With a known release day it's either the label plus
-// the date (year only when it isn't the current one), or just the calendar days
-// still to go.
-function unreleasedBarText(label: string, iso: string | undefined, info: StatusStyle['releaseInfo']) {
+// Text of the Unreleased indicator. With a known release day it's either the date
+// (year only when it isn't the current one) or the calendar days still to go.
+// Only the bar has room for the label next to the date.
+function unreleasedText(label: string, iso: string | undefined, { indicator, releaseInfo }: StatusStyle) {
   const date = new Date(iso || '');
   if (isNaN(date.getTime())) return label;
   const today = new Date();
-  if (info === 'countdown') {
+  if (releaseInfo === 'countdown') {
     // Rounded, so a 23 or 25 hour day (DST) still counts as one.
     const days = Math.round((new Date(date).setHours(0, 0, 0, 0) - new Date(today).setHours(0, 0, 0, 0)) / 86_400_000);
     if (days < 0) return label;
     if (days === 0) return 'Today';
     return `In ${days} ${days === 1 ? 'day' : 'days'}`;
   }
-  return `${label} · ${date.toLocaleDateString('en-US', {
+  const day = date.toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
     year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric',
-  })}`;
+  });
+  return indicator.style === 'ribbon' ? day : `${label} · ${day}`;
 }
 
 // Reads the shared card config and hands the view only what it needs, so a
@@ -129,10 +130,9 @@ const VariantCardView = memo(function VariantCardView({
     .filter((c) => c.active)
     .map((c) => ({ ...c, config: statusGet(c.key).indicator }))
     .find((c) => c.config.style !== 'none');
-  // The corner ribbon is too short to fit a date.
   const indicatorText =
-    activeIndicator?.key === 'unreleased' && activeIndicator.config.style === 'bar'
-      ? unreleasedBarText(activeIndicator.label, variant.releaseDate, statusGet('unreleased').releaseInfo)
+    activeIndicator?.key === 'unreleased'
+      ? unreleasedText(activeIndicator.label, variant.releaseDate, statusGet('unreleased'))
       : activeIndicator?.label;
 
   // Same one-at-a-time rule for the card border, but with owned/unowned as

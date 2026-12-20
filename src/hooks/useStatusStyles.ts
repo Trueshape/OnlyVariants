@@ -11,7 +11,7 @@ export interface StatusStyle {
   // active for the card - e.g. every card is "owned" while browsing the
   // Owned tab, so its border there is just noise.
   hiddenOnTabs: string[];
-  // Only used by "unreleased": what the bar says about the release day.
+  // Only used by "unreleased": what the indicator says about the release day.
   // Missing means 'date'.
   releaseInfo?: 'date' | 'countdown';
 }
