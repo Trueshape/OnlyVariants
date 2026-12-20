@@ -182,6 +182,12 @@
   background: #0f1115;
 }
 
+/* No default outline or shadow here; a status border color is set inline and still shows. */
+.timeline-cards-grid .variant-card {
+  border-color: transparent;
+  box-shadow: none;
+}
+
 :root[data-card-cols='1'] .timeline-cards-grid { grid-template-columns: 1fr; }
 :root[data-card-cols='2'] .timeline-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 :root[data-card-cols='3'] .timeline-cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
