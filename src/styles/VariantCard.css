@@ -95,7 +95,7 @@
    only geometry lives here, background is set inline per card. */
 .card-hero-status-bar {
   position: absolute;
-  top: 0;
+  top: calc(100% * var(--bar-offset, 0));
   left: 0;
   right: 0;
   height: 6%;
@@ -106,8 +106,15 @@
   pointer-events: none;
 }
 
+/* Without the panel there are no rounded corners to follow, so the bar can be
+   narrowed ("Bar width" setting) to line up with the frame in the art. */
+.app:not(.card-bg) .card-hero-status-bar {
+  left: calc((100% - 100% * var(--bar-width, 1)) / 2);
+  right: calc((100% - 100% * var(--bar-width, 1)) / 2);
+}
+
 .card-hero-status-bar span {
-  font-size: 4.2cqw;
+  font-size: calc(4.2cqw * var(--bar-text-size, 1));
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.03em;

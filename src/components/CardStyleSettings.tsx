@@ -3,7 +3,15 @@ import { RotateCcw } from 'lucide-react';
 import type { Variant } from '../types/variant';
 import type { TabDef } from '../hooks/useTabs';
 import type { IndicatorStyle, StatusStyle, UseStatusStyles } from '../hooks/useStatusStyles';
-import { RIBBON_SIZE_MAX, RIBBON_SIZE_MIN, type CardFrame } from '../hooks/useCardFrame';
+import {
+  BAR_OFFSET_MAX,
+  BAR_TEXT_MAX,
+  BAR_TEXT_MIN,
+  BAR_WIDTH_MIN,
+  RIBBON_SIZE_MAX,
+  RIBBON_SIZE_MIN,
+  type CardFrame,
+} from '../hooks/useCardFrame';
 import CardStylePreview from './CardStylePreview';
 import '../styles/CardStyleSettings.css';
 
@@ -60,19 +68,36 @@ export default function CardStyleSettings({
           />
           Card border
         </label>
-        <label className="css-checkbox">
-          Ribbon size
-          <input
-            type="range"
-            className="css-opacity-slider"
-            min={RIBBON_SIZE_MIN}
-            max={RIBBON_SIZE_MAX}
-            step={0.05}
-            value={cardFrame.ribbonSize}
-            onChange={(e) => onCardFrameChange({ ...cardFrame, ribbonSize: Number(e.target.value) })}
-          />
-          <span className="css-opacity-value">{Math.round(cardFrame.ribbonSize * 100)}%</span>
-        </label>
+        <SizeSlider
+          label="Ribbon size"
+          min={RIBBON_SIZE_MIN}
+          max={RIBBON_SIZE_MAX}
+          value={cardFrame.ribbonSize}
+          onChange={(ribbonSize) => onCardFrameChange({ ...cardFrame, ribbonSize })}
+        />
+        <SizeSlider
+          label="Bar width"
+          min={BAR_WIDTH_MIN}
+          max={1}
+          value={cardFrame.background ? 1 : cardFrame.barWidth}
+          onChange={(barWidth) => onCardFrameChange({ ...cardFrame, barWidth })}
+          disabledReason={cardFrame.background ? 'Turn off Card background to change the bar width' : undefined}
+        />
+        <SizeSlider
+          label="Bar text size"
+          min={BAR_TEXT_MIN}
+          max={BAR_TEXT_MAX}
+          value={cardFrame.barTextSize}
+          onChange={(barTextSize) => onCardFrameChange({ ...cardFrame, barTextSize })}
+        />
+        <SizeSlider
+          label="Bar offset"
+          min={0}
+          max={BAR_OFFSET_MAX}
+          step={0.005}
+          value={cardFrame.barOffset}
+          onChange={(barOffset) => onCardFrameChange({ ...cardFrame, barOffset })}
+        />
       </div>
 
       <div className="css-layout">
@@ -103,6 +128,36 @@ export default function CardStyleSettings({
         />
       </div>
     </div>
+  );
+}
+
+interface SizeSliderProps {
+  label: string;
+  min: number;
+  max: number;
+  step?: number;
+  value: number;
+  onChange: (value: number) => void;
+  /** Set to disable the slider; shown as its tooltip. */
+  disabledReason?: string;
+}
+
+function SizeSlider({ label, min, max, step = 0.01, value, onChange, disabledReason }: SizeSliderProps) {
+  return (
+    <label className="css-checkbox" title={disabledReason}>
+      {label}
+      <input
+        type="range"
+        className="css-opacity-slider"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        disabled={!!disabledReason}
+        onChange={(e) => onChange(Number(e.target.value))}
+      />
+      <span className="css-opacity-value">{Number((value * 100).toFixed(1))}%</span>
+    </label>
   );
 }
 

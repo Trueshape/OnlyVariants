@@ -69,3 +69,17 @@ it('remembers the ribbon size, defaulting to 100% for settings saved without one
   expect(screen.getByLabelText(/Ribbon size/)).toHaveValue('1.5');
   expect(screen.getByLabelText('Card background')).toBeChecked();
 });
+
+it('allows changing the bar width only while the card background is off', () => {
+  render(<Harness />);
+  const barWidth = () => screen.getByLabelText(/Bar width/);
+  fireEvent.change(barWidth(), { target: { value: '0.8' } });
+  expect(barWidth()).toHaveValue('0.8');
+
+  fireEvent.click(screen.getByLabelText('Card background'));
+  expect(barWidth()).toBeDisabled();
+  expect(barWidth()).toHaveValue('1');
+
+  fireEvent.click(screen.getByLabelText('Card background'));
+  expect(barWidth()).toHaveValue('0.8');
+});

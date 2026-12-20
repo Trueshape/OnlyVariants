@@ -103,7 +103,14 @@ function App() {
     <Router>
       <div
         className={`app ${hideCardDetails ? 'hide-card-details' : ''} ${cardFrame.background ? 'card-bg' : ''} ${cardFrame.border ? 'card-border' : ''}`}
-        style={{ '--ribbon-size': cardFrame.ribbonSize } as CSSProperties}
+        style={
+          {
+            '--ribbon-size': cardFrame.ribbonSize,
+            '--bar-width': cardFrame.barWidth,
+            '--bar-text-size': cardFrame.barTextSize,
+            '--bar-offset': cardFrame.barOffset,
+          } as CSSProperties
+        }
       >
         <Navigation
           stats={
