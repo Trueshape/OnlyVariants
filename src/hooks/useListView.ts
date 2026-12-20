@@ -20,16 +20,19 @@ const OWNED_SORTED_KEY = 'marvelSnapOwnedAutoSorted';
 interface SavedView {
   activeTabId?: string;
   searchQuery?: string;
-  characterFilter?: string;
-  artistFilter?: string;
-  themeFilter?: string;
-  /** A single name (or 'all') when written by a Summary bar or an older version. */
+  characterFilter?: string | string[];
+  artistFilter?: string | string[];
+  themeFilter?: string | string[];
   sourceFilter?: string | string[];
-  rarityFilter?: string;
+  rarityFilter?: string | string[];
   vaultQualityFilter?: string;
   sortBy?: SortOption;
   customFilter?: SummaryFilters['customFilter'];
 }
+
+// A stored choice as a list. Older versions and Summary bars write one name,
+// or 'all' for none.
+const chosen = (v: string | string[] = []) => [v].flat().filter((x) => x !== 'all');
 
 function loadView(): SavedView {
   try {
@@ -42,17 +45,17 @@ function loadView(): SavedView {
 export interface UseListView {
   searchQuery: string;
   setSearchQuery: (v: string) => void;
-  characterFilter: string;
-  setCharacterFilter: (v: string) => void;
-  artistFilter: string;
-  setArtistFilter: (v: string) => void;
-  themeFilter: string;
-  setThemeFilter: (v: string) => void;
-  /** Chosen sources; none means all. */
+  characterFilter: string[];
+  setCharacterFilter: (v: string[]) => void;
+  artistFilter: string[];
+  setArtistFilter: (v: string[]) => void;
+  themeFilter: string[];
+  setThemeFilter: (v: string[]) => void;
+  /** The chosen values of each filter; none means all. */
   sourceFilter: string[];
   setSourceFilter: (v: string[]) => void;
-  rarityFilter: string;
-  setRarityFilter: (v: string) => void;
+  rarityFilter: string[];
+  setRarityFilter: (v: string[]) => void;
   vaultQualityFilter: string;
   setVaultQualityFilter: (v: string) => void;
   sortBy: SortOption;
@@ -73,11 +76,11 @@ export interface UseListView {
 export function useListView(activeTabId: string): UseListView {
   const [saved] = useState(loadView);
   const [searchQuery, setSearchQuery] = useState(saved.searchQuery ?? '');
-  const [characterFilter, setCharacterFilter] = useState(saved.characterFilter ?? 'all');
-  const [artistFilter, setArtistFilter] = useState(saved.artistFilter ?? 'all');
-  const [themeFilter, setThemeFilter] = useState(saved.themeFilter ?? 'all');
-  const [sourceFilter, setSourceFilter] = useState(() => [saved.sourceFilter ?? []].flat().filter((s) => s !== 'all'));
-  const [rarityFilter, setRarityFilter] = useState(saved.rarityFilter ?? 'all');
+  const [characterFilter, setCharacterFilter] = useState(() => chosen(saved.characterFilter));
+  const [artistFilter, setArtistFilter] = useState(() => chosen(saved.artistFilter));
+  const [themeFilter, setThemeFilter] = useState(() => chosen(saved.themeFilter));
+  const [sourceFilter, setSourceFilter] = useState(() => chosen(saved.sourceFilter));
+  const [rarityFilter, setRarityFilter] = useState(() => chosen(saved.rarityFilter));
   const [vaultQualityFilter, setVaultQualityFilter] = useState(saved.vaultQualityFilter ?? 'all');
   const [customFilter, setCustomFilter] = useState(saved.customFilter);
   const [sortByRaw, setSortBy] = useState<SortOption>(saved.sortBy ?? 'name-asc');
@@ -147,22 +150,22 @@ export function useListView(activeTabId: string): UseListView {
   ]);
 
   const hasActiveFilters =
-    characterFilter !== 'all' ||
-    artistFilter !== 'all' ||
-    themeFilter !== 'all' ||
+    characterFilter.length > 0 ||
+    artistFilter.length > 0 ||
+    themeFilter.length > 0 ||
     sourceFilter.length > 0 ||
-    rarityFilter !== 'all' ||
+    rarityFilter.length > 0 ||
     vaultQualityFilter !== 'all' ||
     !!searchQuery ||
     !!customFilter;
 
   const clearFilters = () => {
     setSearchQuery('');
-    setCharacterFilter('all');
-    setArtistFilter('all');
-    setThemeFilter('all');
+    setCharacterFilter([]);
+    setArtistFilter([]);
+    setThemeFilter([]);
     setSourceFilter([]);
-    setRarityFilter('all');
+    setRarityFilter([]);
     setVaultQualityFilter('all');
     setCustomFilter(undefined);
   };

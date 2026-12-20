@@ -101,6 +101,20 @@ export default function VariantsList({
     return counts;
   }, [allVariants, ownedIds]);
 
+  const artistCounts = useMemo(() => {
+    const counts = new Map<string, { owned: number; total: number }>();
+    for (const v of allVariants) {
+      if (v.releaseStatus !== 'released') continue;
+      for (const name of new Set(v.artName?.split(',').map((n) => n.trim()).filter(Boolean))) {
+        const count = counts.get(name) ?? { owned: 0, total: 0 };
+        count.total += 1;
+        if (ownedIds.has(v.id)) count.owned += 1;
+        counts.set(name, count);
+      }
+    }
+    return counts;
+  }, [allVariants, ownedIds]);
+
   const artistOptions = useMemo(() => {
     const names = new Set<string>();
     allVariants.forEach((v) => {
@@ -140,27 +154,24 @@ export default function VariantsList({
     (cards: Variant[]) => {
       let variants = cards;
 
-      if (characterFilter !== 'all') {
-        variants = variants.filter((v) => v.cardName === characterFilter);
+      if (characterFilter.length) {
+        variants = variants.filter((v) => characterFilter.includes(v.cardName));
       }
-      if (artistFilter !== 'all') {
+      if (artistFilter.length) {
         variants = variants.filter((v) =>
-          v.artName
-            ?.split(',')
-            .map((n) => n.trim())
-            .includes(artistFilter)
+          v.artName?.split(',').some((n) => artistFilter.includes(n.trim()))
         );
       }
-      if (themeFilter !== 'all') {
-        variants = variants.filter((v) => v.variantName === themeFilter);
+      if (themeFilter.length) {
+        variants = variants.filter((v) => themeFilter.includes(v.variantName));
       }
       if (sourceFilter.length) {
         variants = variants.filter((v) =>
           sourceFilter.some((s) => (s === VAULT_SOURCE_LABEL ? !!v.vaultQuality : v.source === s))
         );
       }
-      if (rarityFilter !== 'all') {
-        variants = variants.filter((v) => (v.rarity || 'Unknown') === rarityFilter);
+      if (rarityFilter.length) {
+        variants = variants.filter((v) => rarityFilter.includes(v.rarity || 'Unknown'));
       }
       if (vaultQualityFilter !== 'all') {
         variants = variants.filter(
@@ -293,6 +304,11 @@ export default function VariantsList({
     [setSourceFilter, setVaultQualityFilter]
   );
 
+  const { setRarityFilter, setArtistFilter, setThemeFilter } = view;
+  const filterByRarity = useCallback((v: string) => setRarityFilter([v]), [setRarityFilter]);
+  const filterByArtist = useCallback((v: string) => setArtistFilter([v]), [setArtistFilter]);
+  const filterByTheme = useCallback((v: string) => setThemeFilter([v]), [setThemeFilter]);
+
   const tabCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const tab of tabs.tabs) {
@@ -340,6 +356,7 @@ export default function VariantsList({
         artistFilter={artistFilter}
         onArtistFilterChange={view.setArtistFilter}
         artistOptions={artistOptions}
+        artistCounts={artistCounts}
         themeFilter={themeFilter}
         onThemeFilterChange={view.setThemeFilter}
         themeOptions={themeOptions}
@@ -377,10 +394,10 @@ export default function VariantsList({
               isOwned={ownedIds.has(variant.id)}
               onZoom={zoom}
               activeViewId={activeTab.id}
-              onFilterRarity={view.setRarityFilter}
+              onFilterRarity={filterByRarity}
               onFilterSource={filterBySource}
-              onFilterArtist={view.setArtistFilter}
-              onFilterTheme={view.setThemeFilter}
+              onFilterArtist={filterByArtist}
+              onFilterTheme={filterByTheme}
               onFilterVaultQuality={filterByVaultQuality}
             />
           ))

@@ -17,20 +17,21 @@ function baseProps() {
   return {
     searchQuery: '',
     onSearchQueryChange: vi.fn(),
-    characterFilter: 'all',
+    characterFilter: [] as string[],
     onCharacterFilterChange: vi.fn(),
     characterOptions: ['Iron Man', 'Spider-Man'],
     characterCounts: new Map([['Iron Man', { owned: 2, total: 5 }]]),
-    artistFilter: 'all',
+    artistFilter: [] as string[],
     onArtistFilterChange: vi.fn(),
     artistOptions: ['Dan Hipp'],
-    themeFilter: 'all',
+    artistCounts: new Map([['Dan Hipp', { owned: 1, total: 4 }]]),
+    themeFilter: [] as string[],
     onThemeFilterChange: vi.fn(),
     themeOptions: ['Cyber'],
     sourceFilter: [] as string[],
     onSourceFilterChange: vi.fn(),
     sourceOptions: ['General Pool', VAULT_SOURCE_LABEL],
-    rarityFilter: 'all',
+    rarityFilter: [] as string[],
     onRarityFilterChange: vi.fn(),
     vaultQualityFilter: 'all',
     onVaultQualityFilterChange: vi.fn(),
@@ -60,11 +61,18 @@ describe('VariantsFilterBar', () => {
     expect(container.querySelector('.results-count')).not.toHaveTextContent('Owned');
   });
 
-  it('shows owned and total variants next to each character', () => {
-    render(<VariantsFilterBar {...baseProps()} />);
-    fireEvent.focus(screen.getByLabelText('All characters'));
-    const rows = [...document.querySelectorAll('.search-select-list button')].map((b) => b.textContent);
-    expect(rows).toEqual(['All characters', 'Iron Man2/5', 'Spider-Man0/0']);
+  it('shows owned and total variants next to characters and artists, and adds choices', () => {
+    const props = baseProps();
+    props.characterFilter = ['Iron Man'];
+    render(<VariantsFilterBar {...props} />);
+    const rows = () => [...document.querySelectorAll('.multi-select-list label')].map((l) => l.textContent);
+    fireEvent.click(screen.getByRole('button', { name: 'Character' }));
+    expect(rows()).toEqual(['Iron Man2/5', 'Spider-Man0/0']);
+    fireEvent.click(screen.getByLabelText(/Spider-Man/));
+    expect(props.onCharacterFilterChange).toHaveBeenCalledWith(['Iron Man', 'Spider-Man']);
+    fireEvent.click(screen.getByRole('button', { name: 'Character' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Artist' }));
+    expect(rows()).toEqual(['Dan Hipp1/4']);
   });
 
   it('shows the filtered/total counts and no clear button when nothing is active', () => {

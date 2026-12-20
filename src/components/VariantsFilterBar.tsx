@@ -6,29 +6,33 @@ import { badgeStyle } from '../utils/color';
 import { VAULT_SOURCE_LABEL } from '../utils/vaultFilter';
 import CardScaleControl from './CardScaleControl';
 import MultiSelect from './MultiSelect';
-import SearchSelect from './SearchSelect';
 
 const RARITY_TIERS = ['Rare', 'SuperRare', 'Ultimate', 'Spotlight', 'Unknown'];
+
+// "owned/total", as shown next to a character or artist.
+const share = (count?: { owned: number; total: number }) => `${count?.owned ?? 0}/${count?.total ?? 0}`;
 
 interface VariantsFilterBarProps {
   searchQuery: string;
   onSearchQueryChange: (v: string) => void;
-  characterFilter: string;
-  onCharacterFilterChange: (v: string) => void;
+  characterFilter: string[];
+  onCharacterFilterChange: (v: string[]) => void;
   characterOptions: string[];
   /** Owned and total variants of each character. */
   characterCounts: Map<string, { owned: number; total: number }>;
-  artistFilter: string;
-  onArtistFilterChange: (v: string) => void;
+  artistFilter: string[];
+  onArtistFilterChange: (v: string[]) => void;
   artistOptions: string[];
-  themeFilter: string;
-  onThemeFilterChange: (v: string) => void;
+  /** Owned and total variants of each artist. */
+  artistCounts: Map<string, { owned: number; total: number }>;
+  themeFilter: string[];
+  onThemeFilterChange: (v: string[]) => void;
   themeOptions: string[];
   sourceFilter: string[];
   onSourceFilterChange: (v: string[]) => void;
   sourceOptions: string[];
-  rarityFilter: string;
-  onRarityFilterChange: (v: string) => void;
+  rarityFilter: string[];
+  onRarityFilterChange: (v: string[]) => void;
   vaultQualityFilter: string;
   onVaultQualityFilterChange: (v: string) => void;
   sortBy: SortOption;
@@ -54,6 +58,7 @@ export default function VariantsFilterBar({
   artistFilter,
   onArtistFilterChange,
   artistOptions,
+  artistCounts,
   themeFilter,
   onThemeFilterChange,
   themeOptions,
@@ -106,37 +111,35 @@ export default function VariantsFilterBar({
 
           <div className="filter-field">
             <label>Character</label>
-            <SearchSelect
-              value={characterFilter}
+            <MultiSelect
+              label="Character"
               allLabel="All characters"
-              options={characterOptions.map((name) => ({
-                value: name,
-                hint: `${characterCounts.get(name)?.owned ?? 0}/${characterCounts.get(name)?.total ?? 0}`,
-              }))}
+              values={characterFilter}
+              options={characterOptions.map((name) => ({ value: name, hint: share(characterCounts.get(name)) }))}
               onChange={onCharacterFilterChange}
             />
           </div>
 
           <div className="filter-field">
             <label>Artist</label>
-            <SearchSelect
-              value={artistFilter}
+            <MultiSelect
+              label="Artist"
               allLabel="All artists"
-              options={artistOptions.map((name) => ({ value: name }))}
+              values={artistFilter}
+              options={artistOptions.map((name) => ({ value: name, hint: share(artistCounts.get(name)) }))}
               onChange={onArtistFilterChange}
             />
           </div>
 
           <div className="filter-field">
             <label>Theme</label>
-            <select value={themeFilter} onChange={(e) => onThemeFilterChange(e.target.value)}>
-              <option value="all">All themes</option>
-              {themeOptions.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
+            <MultiSelect
+              label="Theme"
+              allLabel="All themes"
+              values={themeFilter}
+              options={themeOptions.map((name) => ({ value: name }))}
+              onChange={onThemeFilterChange}
+            />
           </div>
 
           <div className="filter-field">
@@ -145,7 +148,7 @@ export default function VariantsFilterBar({
               label="Source"
               allLabel="All sources"
               values={sourceFilter}
-              options={sourceOptions}
+              options={sourceOptions.map((name) => ({ value: name }))}
               onChange={(values) => {
                 onSourceFilterChange(values);
                 if (!values.includes(VAULT_SOURCE_LABEL)) onVaultQualityFilterChange('all');
@@ -155,14 +158,13 @@ export default function VariantsFilterBar({
 
           <div className="filter-field">
             <label>Rarity</label>
-            <select value={rarityFilter} onChange={(e) => onRarityFilterChange(e.target.value)}>
-              <option value="all">All rarities</option>
-              {RARITY_TIERS.map((tier) => (
-                <option key={tier} value={tier}>
-                  {tier}
-                </option>
-              ))}
-            </select>
+            <MultiSelect
+              label="Rarity"
+              allLabel="All rarities"
+              values={rarityFilter}
+              options={RARITY_TIERS.map((name) => ({ value: name }))}
+              onChange={onRarityFilterChange}
+            />
           </div>
 
           <div className="filter-field">

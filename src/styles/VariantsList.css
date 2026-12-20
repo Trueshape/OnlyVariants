@@ -317,81 +317,7 @@
   cursor: pointer;
 }
 
-/* Character and Artist: type to search, ten rows at a time. */
-.search-select {
-  position: relative;
-}
-
-.search-select input {
-  width: 100%;
-  min-width: 0;
-  padding: 0.5rem 0.6rem;
-  background: #0f1115;
-  border: 1px solid #23262e;
-  border-radius: 0.5rem;
-  font: inherit;
-  font-size: 0.85rem;
-  color: #f2f3f5;
-}
-
-.search-select-clear {
-  position: absolute;
-  right: 0.4rem;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: 0;
-  color: #7d8493;
-  cursor: pointer;
-}
-
-.search-select-list {
-  position: absolute;
-  z-index: 60;
-  top: calc(100% + 0.25rem);
-  left: 0;
-  min-width: 100%;
-  width: max-content;
-  max-width: 18rem;
-  max-height: 20rem;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-gutter: stable;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  background: #161920;
-  border: 1px solid #23262e;
-  border-radius: 0.5rem;
-}
-
-.search-select-list button {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  width: 100%;
-  height: 2rem;
-  padding: 0 0.6rem;
-  background: none;
-  border: 0;
-  font: inherit;
-  font-size: 0.85rem;
-  text-align: left;
-  white-space: nowrap;
-  color: #f2f3f5;
-  cursor: pointer;
-}
-
-.search-select-list button:hover {
-  background: #23262e;
-}
-
-.search-select-list small {
-  color: #7d8493;
-}
-
-/* Source: several choices at once. */
+/* Filter menus with several choices, ten rows at a time. */
 .multi-select {
   position: relative;
   min-width: 0;
@@ -419,32 +345,72 @@
   white-space: nowrap;
 }
 
-.multi-select-list {
+.multi-select-panel {
   position: absolute;
   z-index: 60;
   top: calc(100% + 0.25rem);
   left: 0;
-  min-width: 100%;
-  width: max-content;
-  max-height: 20rem;
-  overflow-y: auto;
+  width: 17rem;
   background: #161920;
   border: 1px solid #23262e;
   border-radius: 0.5rem;
 }
 
-.multi-select-list label {
+.multi-select-search {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  background: #0f1115;
+  border: 0;
+  border-bottom: 1px solid #23262e;
+  font: inherit;
+  font-size: 0.85rem;
+  color: #f2f3f5;
+}
+
+.multi-select-list {
+  max-height: 20rem;
+  overflow-y: auto;
+}
+
+.multi-select-list label,
+.multi-select-list .multi-select-clear {
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.35rem 0.75rem;
+  width: 100%;
+  height: 2rem;
+  padding: 0 0.75rem;
+  background: none;
+  border: 0;
+  font: inherit;
   font-size: 0.85rem;
   text-transform: none;
   letter-spacing: normal;
+  font-weight: 400;
   color: #f2f3f5;
   cursor: pointer;
 }
 
-.multi-select-list label:hover {
+.multi-select-list label span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.multi-select-list small {
+  color: #7d8493;
+}
+
+.multi-select-list label:hover,
+.multi-select-list .multi-select-clear:hover {
   background: #23262e;
+}
+
+/* The last menus open towards the left, to stay on screen. */
+.filter-field:nth-last-child(-n + 3) .multi-select-panel {
+  left: auto;
+  right: 0;
 }
