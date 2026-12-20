@@ -122,6 +122,18 @@ describe('VariantCard', () => {
     expect(card.style.borderColor).toBe('rgb(47, 107, 76)');
   });
 
+  it('applies the Unreleased border, over the Unowned one', () => {
+    const config = makeConfig({
+      styles: {
+        unreleased: { ...DEFAULT_STYLE, border: { enabled: true, color: '#2f6b4c' } },
+        unowned: { ...DEFAULT_STYLE, border: { enabled: true, color: '#e74c3c' } },
+      },
+    });
+    const { container } = renderCard(makeVariant({ releaseStatus: 'unreleased' }), { activeViewId: 'all' }, config);
+    const card = container.querySelector('.variant-card') as HTMLElement;
+    expect(card.style.borderColor).toBe('rgb(47, 107, 76)');
+  });
+
   it('does not apply a border when the matching status is hidden on the active tab', () => {
     const config = makeConfig({
       styles: {

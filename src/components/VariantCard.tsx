@@ -135,12 +135,13 @@ const VariantCardView = memo(function VariantCardView({
       ? unreleasedText(activeIndicator.label, variant.releaseDate, statusGet('unreleased'))
       : activeIndicator?.label;
 
-  // Same one-at-a-time rule for the card border, but with owned/unowned as
+  // Same one-at-a-time rule for the card border, with "unreleased" and then owned/unowned as
   // the fallback after every list: a card that also matches an enabled list
   // border (e.g. Wishlist) shows that instead of the generic owned/unowned
   // color, since list membership is the more specific signal.
   const borderCandidates = [
     ...listTabs.map((tab) => ({ key: tab.id, active: inList(tab) && !isHiddenHere(tab.id) })),
+    { key: 'unreleased', active: isUnreleased && !isHiddenHere('unreleased') },
     { key: 'owned', active: isOwned && !isHiddenHere('owned') },
     { key: 'unowned', active: !isOwned && !isHiddenHere('unowned') },
   ];
