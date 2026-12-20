@@ -1,10 +1,13 @@
 import { useCallback, useMemo, useState, useEffect, type CSSProperties } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navigation from './components/Navigation';
+import ScrollToTop from './components/ScrollToTop';
+import UndoToast from './components/UndoToast';
 import VariantsList from './components/VariantsList';
 import UnreleasedCards from './components/UnreleasedCards';
 import SettingsPage from './components/SettingsPage';
 import SummaryPage, { type SummaryFilters } from './components/SummaryPage';
+import { useTabHistory } from './hooks/useTabHistory';
 import { useTabs } from './hooks/useTabs';
 import { useListStore } from './hooks/useListStore';
 import { useStatusStyles } from './hooks/useStatusStyles';
@@ -35,6 +38,8 @@ function App() {
       return 'wishlist';
     }
   });
+
+  const selectTab = useTabHistory(activeTabId, setActiveTabId);
 
   // Delete a tab and, if it was a list, drop its stored data too.
   const deleteTab = useCallback(
@@ -122,6 +127,7 @@ function App() {
 
   return (
     <Router>
+      <ScrollToTop />
       <div
         className={`app ${hideCardDetails ? 'hide-card-details' : ''} ${cardFrame.background ? 'card-bg' : ''} ${cardFrame.border ? 'card-border' : ''}`}
         style={
@@ -155,11 +161,11 @@ function App() {
         />
         {loadError ? (
           <div className="loading load-error">
-            <p>Non è stato possibile caricare i dati delle carte.</p>
+            <p>Couldn't load the card data.</p>
             <p className="load-error-hint">
-              Controlla la connessione, oppure chiudi e riapri <code>Avvia OnlyVariants.bat</code> per rigenerare i dati.
+              Check your connection, or close and reopen <code>Avvia OnlyVariants.bat</code> to rebuild the data.
             </p>
-            <button onClick={retry}>Riprova</button>
+            <button onClick={retry}>Retry</button>
           </div>
         ) : loading ? (
           <div className="loading">Loading cards...</div>
@@ -177,7 +183,7 @@ function App() {
                     onDeleteTab={deleteTab}
                     cardColumns={cardColumns}
                     activeTabId={activeTabId}
-                    setActiveTabId={setActiveTabId}
+                    setActiveTabId={selectTab}
                   />
                 }
               />
@@ -211,6 +217,7 @@ function App() {
                 }
               />
             </Routes>
+            <UndoToast />
           </CardConfigProvider>
         )}
       </div>

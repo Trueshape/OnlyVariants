@@ -35,11 +35,11 @@ export default function SettingsPage({
     const file = e.target.files?.[0];
     e.target.value = ''; // allow re-picking the same file
     if (!file) return;
-    if (!window.confirm('Sostituire liste, tab e impostazioni con quelle del file?')) return;
+    if (!window.confirm('Replace your lists, tabs and settings with the ones in the file?')) return;
     try {
       await importLists(file);
     } catch (err) {
-      window.alert(`Import non riuscito: ${err instanceof Error ? err.message : err}`);
+      window.alert(`Import failed: ${err instanceof Error ? err.message : err}`);
     }
   };
 

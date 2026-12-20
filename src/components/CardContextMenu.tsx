@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { usePressOutside } from '../hooks/usePressOutside';
 import { Heart, Star, Bookmark, ThumbsDown, ExternalLink, Check } from 'lucide-react';
 
 export interface CardContextMenuItem {
@@ -46,22 +47,19 @@ export default function CardContextMenu({ x, y, items, onClose }: CardContextMen
     });
   }, [x, y]);
 
+  usePressOutside(ref, onClose);
+
   // Any interaction outside the menu (or Escape, scroll, resize) closes it.
   useEffect(() => {
     const close = () => onClose();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
-    const onDocPointer = (e: PointerEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) onClose();
-    };
-    document.addEventListener('pointerdown', onDocPointer, true);
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('resize', close);
     window.addEventListener('blur', close);
     window.addEventListener('scroll', close, true);
     return () => {
-      document.removeEventListener('pointerdown', onDocPointer, true);
       document.removeEventListener('keydown', onKey, true);
       window.removeEventListener('resize', close);
       window.removeEventListener('blur', close);

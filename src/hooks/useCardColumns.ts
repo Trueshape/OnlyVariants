@@ -89,27 +89,29 @@ export function useCardColumns(compact: boolean): CardColumns {
   }, [both]);
 
   const modeMax = maxForMode(compact);
-  const columns = Math.min(compact ? both.compact : both.normal, modeMax);
-  const effective = Math.min(columns, maxColsForWidth(windowWidth, compact));
+  const widthMax = Math.min(modeMax, maxColsForWidth(windowWidth, compact));
+  // The control shows, and steps from, the count actually on screen.
+  const columns = Math.min(compact ? both.compact : both.normal, widthMax);
 
   useEffect(() => {
-    document.documentElement.dataset.cardCols = String(effective);
-  }, [effective]);
+    document.documentElement.dataset.cardCols = String(columns);
+  }, [columns]);
 
   const step = useCallback(
     (delta: number) =>
       setBoth((prev) => {
-        const next = clamp((compact ? prev.compact : prev.normal) + delta, maxForMode(compact));
+        const shown = Math.min(compact ? prev.compact : prev.normal, widthMax);
+        const next = clamp(shown + delta, widthMax);
         return compact ? { ...prev, compact: next } : { ...prev, normal: next };
       }),
-    [compact]
+    [compact, widthMax]
   );
 
   const fewer = useCallback(() => step(-1), [step]);
   const more = useCallback(() => step(1), [step]);
 
   return useMemo(
-    () => ({ columns, fewer, more, canGoFewer: columns > MIN, canGoMore: columns < modeMax }),
-    [columns, fewer, more, modeMax]
+    () => ({ columns, fewer, more, canGoFewer: columns > MIN, canGoMore: columns < widthMax }),
+    [columns, fewer, more, widthMax]
   );
 }

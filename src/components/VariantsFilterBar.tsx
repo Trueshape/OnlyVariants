@@ -5,6 +5,7 @@ import { VAULT_QUALITIES, type UseBadgeColors } from '../hooks/useBadgeColors';
 import { badgeStyle } from '../utils/color';
 import { VAULT_SOURCE_LABEL } from '../utils/vaultFilter';
 import CardScaleControl from './CardScaleControl';
+import SearchSelect from './SearchSelect';
 
 const RARITY_TIERS = ['Rare', 'SuperRare', 'Ultimate', 'Spotlight', 'Unknown'];
 
@@ -104,26 +105,25 @@ export default function VariantsFilterBar({
 
           <div className="filter-field">
             <label>Character</label>
-            <select value={characterFilter} onChange={(e) => onCharacterFilterChange(e.target.value)}>
-              <option value="all">All characters</option>
-              {characterOptions.map((name) => (
-                <option key={name} value={name}>
-                  {name} ({characterCounts.get(name)?.owned ?? 0}/{characterCounts.get(name)?.total ?? 0})
-                </option>
-              ))}
-            </select>
+            <SearchSelect
+              value={characterFilter}
+              allLabel="All characters"
+              options={characterOptions.map((name) => ({
+                value: name,
+                hint: `${characterCounts.get(name)?.owned ?? 0}/${characterCounts.get(name)?.total ?? 0}`,
+              }))}
+              onChange={onCharacterFilterChange}
+            />
           </div>
 
           <div className="filter-field">
             <label>Artist</label>
-            <select value={artistFilter} onChange={(e) => onArtistFilterChange(e.target.value)}>
-              <option value="all">All artists</option>
-              {artistOptions.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
+            <SearchSelect
+              value={artistFilter}
+              allLabel="All artists"
+              options={artistOptions.map((name) => ({ value: name }))}
+              onChange={onArtistFilterChange}
+            />
           </div>
 
           <div className="filter-field">

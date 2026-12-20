@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Heart, Clock, BarChart3, EyeOff, Eye, Settings } from 'lucide-react';
+import { Layers, Clock, BarChart3, EyeOff, Eye, Settings } from 'lucide-react';
 import type { UseBadgeColors } from '../hooks/useBadgeColors';
 import '../styles/Navigation.css';
 
@@ -115,7 +115,7 @@ export default function Navigation({ stats, hideCardDetails, onToggleHideCardDet
               to="/"
               className={`nav-link ${location.pathname === '/' ? 'active' : ''}`}
             >
-              <Heart size={18} />
+              <Layers size={18} />
               <span>All Cards</span>
             </Link>
           </li>

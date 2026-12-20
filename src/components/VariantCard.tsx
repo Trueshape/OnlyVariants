@@ -5,6 +5,7 @@ import type { TabDef } from '../hooks/useTabs';
 import type { BadgeKey, UseBadgeColors } from '../hooks/useBadgeColors';
 import type { StatusStyle, UseStatusStyles } from '../hooks/useStatusStyles';
 import { useCardConfig } from '../hooks/useCardConfig';
+import { offerUndo } from './undoStore';
 import CardContextMenu, { type CardContextMenuItem } from './CardContextMenu';
 import { CARD_PLACEHOLDER } from '../utils/placeholder';
 import { hexToRgba, badgeStyle } from '../utils/color';
@@ -187,6 +188,8 @@ const VariantCardView = memo(function VariantCardView({
         title={onZoom ? 'Click to enlarge' : undefined}
       >
         <img
+          loading="lazy"
+          decoding="async"
           src={variant.imageUrl || CARD_PLACEHOLDER}
           alt={`${variant.cardName} - ${variant.variantName}`}
           onError={(e) => {
@@ -358,7 +361,11 @@ function CardMenu({
         // Owned cards can't be wishlisted - but if one already is (added
         // before being obtained), still allow removing it.
         disabled: tab.kind === 'wishlist' && isOwned && !checked,
-        onSelect: () => (checked ? list.remove(id) : list.add(id)),
+        onSelect: () => {
+          if (!checked) return list.add(id);
+          list.remove(id);
+          offerUndo({ message: `${variant.cardName} removed from ${tab.name}`, run: () => list.add(id) });
+        },
       };
     });
   if (variant.sourceUrl) {

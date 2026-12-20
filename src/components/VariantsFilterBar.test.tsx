@@ -69,8 +69,11 @@ describe('VariantsFilterBar', () => {
 
   it('shows owned and total variants next to each character', () => {
     render(<VariantsFilterBar {...baseProps()} />);
-    const labels = [...selectFor('Character').options].map((o) => o.textContent);
-    expect(labels).toEqual(['All characters', 'Iron Man (2/5)', 'Spider-Man (0/0)']);
+    const input = screen.getByLabelText('All characters') as HTMLInputElement;
+    const labels = [...document.getElementById(input.getAttribute('list')!)!.children].map(
+      (o) => `${o.getAttribute('value')} ${o.getAttribute('label')}`
+    );
+    expect(labels).toEqual(['Iron Man 2/5', 'Spider-Man 0/0']);
   });
 
   it('shows the filtered/total counts and no clear button when nothing is active', () => {

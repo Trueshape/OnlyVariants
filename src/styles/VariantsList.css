@@ -316,3 +316,30 @@
   color: #f2f3f5;
   cursor: pointer;
 }
+
+/* Character and Artist: type to search. */
+.filter-field:has(.search-select) {
+  position: relative;
+}
+
+.search-select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0.6rem;
+  background: #0f1115;
+  border: 1px solid #23262e;
+  border-radius: 0.5rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: #f2f3f5;
+}
+
+.search-select-clear {
+  position: absolute;
+  right: 1.8rem;
+  bottom: 0.35rem;
+  background: none;
+  border: 0;
+  color: #7d8493;
+  cursor: pointer;
+}

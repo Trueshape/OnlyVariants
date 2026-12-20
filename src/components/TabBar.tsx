@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Plus, Pencil, Trash2 } from 'lucide-react';
 import type { TabDef } from '../hooks/useTabs';
+import { usePressOutside } from '../hooks/usePressOutside';
 import '../styles/TabBar.css';
 
 interface TabBarProps {
@@ -31,6 +32,8 @@ export default function TabBar({
 }: TabBarProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState('');
+  // The list just created, and the tab to go back to if it's cancelled.
+  const [created, setCreated] = useState<{ id: string; previous: string } | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropBeforeId, setDropBeforeId] = useState<string | null | undefined>(undefined);
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
@@ -55,6 +58,16 @@ export default function TabBar({
   const commitRename = () => {
     if (editingId) onRename(editingId, draftName);
     setEditingId(null);
+    setCreated(null);
+  };
+
+  const cancelRename = () => {
+    if (created && created.id === editingId) {
+      onSelect(created.previous);
+      onDelete(created.id);
+    }
+    setCreated(null);
+    setEditingId(null);
   };
 
   const askDelete = (id: string) => {
@@ -63,10 +76,10 @@ export default function TabBar({
     const n = counts[id] ?? 0;
     const msg =
       tab.kind === 'view'
-        ? `Eliminare la tab "${tab.name}"?`
+        ? `Delete the tab "${tab.name}"?`
         : n === 0
-          ? `Eliminare la lista "${tab.name}"?`
-          : `Eliminare "${tab.name}"? ${n === 1 ? '1 carta verrà rimossa' : `${n} carte verranno rimosse`} dalla lista.`;
+          ? `Delete the list "${tab.name}"?`
+          : `Delete "${tab.name}"? ${n === 1 ? '1 card' : `${n} cards`} will be removed from the list.`;
     if (window.confirm(msg)) {
       if (activeId === id) onSelect('all');
       onDelete(id);
@@ -76,6 +89,7 @@ export default function TabBar({
 
   const handleAdd = () => {
     const id = onAddList('New list');
+    setCreated({ id, previous: activeId });
     onSelect(id);
     setDraftName('New list');
     setEditingId(id);
@@ -98,25 +112,19 @@ export default function TabBar({
     setDropBeforeId(undefined);
   };
 
+  const closeMenu = useCallback(() => setMenu(null), []);
+  usePressOutside(menuRef, closeMenu, !!menu);
+
   useEffect(() => {
     if (!menu) return;
-    const close = () => setMenu(null);
-    // Ignore clicks landing inside the menu itself, otherwise this closes it
-    // before the menu item's click can register.
-    const onPointerDown = (e: PointerEvent) => {
-      if (menuRef.current && menuRef.current.contains(e.target as Node)) return;
-      setMenu(null);
-    };
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(null);
-    window.addEventListener('pointerdown', onPointerDown, true);
     window.addEventListener('keydown', onKey, true);
-    window.addEventListener('resize', close);
+    window.addEventListener('resize', closeMenu);
     return () => {
-      window.removeEventListener('pointerdown', onPointerDown, true);
       window.removeEventListener('keydown', onKey, true);
-      window.removeEventListener('resize', close);
+      window.removeEventListener('resize', closeMenu);
     };
-  }, [menu]);
+  }, [menu, closeMenu]);
 
   return (
     <div className="tabs" onDragOver={(e) => dragId && e.preventDefault()} onDrop={handleDrop}>
@@ -149,7 +157,7 @@ export default function TabBar({
                 onBlur={commitRename}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') commitRename();
-                  if (e.key === 'Escape') setEditingId(null);
+                  if (e.key === 'Escape') cancelRename();
                 }}
               />
             ) : (
