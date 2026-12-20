@@ -17,7 +17,7 @@ import '../styles/CardStyleSettings.css';
 
 interface CardStyleSettingsProps {
   allVariants: Variant[];
-  /** Every tab (view + list), for the "hide on" checklist. */
+  /** Every tab (view + list), for the "show on" checklist. */
   allTabs: TabDef[];
   listTabs: TabDef[];
   statusStyles: UseStatusStyles;
@@ -106,7 +106,7 @@ export default function CardStyleSettings({
             <span>Status</span>
             <span>Border</span>
             <span>Indicator</span>
-            <span>Hide on</span>
+            <span>Show on</span>
             <span />
           </div>
           {rows.map((row) => (
@@ -173,6 +173,8 @@ interface StatusRowEditorProps {
 function StatusRowEditor({ rowKey, label, allTabs, statusStyles, onInteract }: StatusRowEditorProps) {
   const style = statusStyles.get(rowKey);
   const customized = statusStyles.isCustomized(rowKey);
+
+  const shownOn = allTabs.filter((t) => !style.hiddenOnTabs.includes(t.id));
 
   const update = (patch: Partial<StatusStyle>) => {
     statusStyles.set(rowKey, { ...style, ...patch });
@@ -249,16 +251,26 @@ function StatusRowEditor({ rowKey, label, allTabs, statusStyles, onInteract }: S
 
       <div className="css-cell css-hide-cell">
         <details className="css-hide-details">
-          <summary>Hidden on ({style.hiddenOnTabs.length})</summary>
+          <summary>
+            {shownOn.length === allTabs.length ? 'All tabs' : shownOn.length === 1 ? shownOn[0].name : `${shownOn.length} tabs`}
+          </summary>
           <div className="css-hide-options">
+            <div className="css-hide-actions">
+              <button type="button" onClick={() => update({ hiddenOnTabs: [] })}>
+                All
+              </button>
+              <button type="button" onClick={() => update({ hiddenOnTabs: allTabs.map((t) => t.id) })}>
+                None
+              </button>
+            </div>
             {allTabs.map((tab) => (
               <label key={tab.id} className="css-hide-option">
                 <input
                   type="checkbox"
-                  checked={style.hiddenOnTabs.includes(tab.id)}
+                  checked={!style.hiddenOnTabs.includes(tab.id)}
                   onChange={(e) =>
                     update({
-                      hiddenOnTabs: e.target.checked
+                      hiddenOnTabs: !e.target.checked
                         ? [...style.hiddenOnTabs, tab.id]
                         : style.hiddenOnTabs.filter((id) => id !== tab.id),
                     })

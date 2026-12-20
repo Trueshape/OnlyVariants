@@ -183,7 +183,7 @@
   top: calc(100% + 4px);
   left: 0;
   min-width: 160px;
-  max-height: 220px;
+  max-height: 20rem;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -261,4 +261,20 @@
   .css-reset-cell {
     justify-content: flex-start;
   }
+}
+
+.css-hide-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.css-hide-actions button {
+  padding: 0.2rem 0.6rem;
+  background: #1c1f26;
+  border: 1px solid #2c303a;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.75rem;
+  color: #dfe2e8;
+  cursor: pointer;
 }
