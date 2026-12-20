@@ -4,33 +4,25 @@ import type { SortOption } from '../hooks/useListView';
 import { VAULT_QUALITIES, type UseBadgeColors } from '../hooks/useBadgeColors';
 import { badgeStyle } from '../utils/color';
 import { VAULT_SOURCE_LABEL } from '../utils/vaultFilter';
+import type { Facet, FacetOption } from '../utils/listFilters';
 import CardScaleControl from './CardScaleControl';
 import MultiSelect from './MultiSelect';
 
 const RARITY_TIERS = ['Rare', 'SuperRare', 'Ultimate', 'Spotlight', 'Unknown'];
 
-// "owned/total", as shown next to a character or artist.
-const share = (count?: { owned: number; total: number }) => `${count?.owned ?? 0}/${count?.total ?? 0}`;
-
 interface VariantsFilterBarProps {
+  /** Entries of each menu, with their numbers for the current filters. */
+  options: Record<Facet, FacetOption[]>;
   searchQuery: string;
   onSearchQueryChange: (v: string) => void;
   characterFilter: string[];
   onCharacterFilterChange: (v: string[]) => void;
-  characterOptions: string[];
-  /** Owned and total variants of each character. */
-  characterCounts: Map<string, { owned: number; total: number }>;
   artistFilter: string[];
   onArtistFilterChange: (v: string[]) => void;
-  artistOptions: string[];
-  /** Owned and total variants of each artist. */
-  artistCounts: Map<string, { owned: number; total: number }>;
   themeFilter: string[];
   onThemeFilterChange: (v: string[]) => void;
-  themeOptions: string[];
   sourceFilter: string[];
   onSourceFilterChange: (v: string[]) => void;
-  sourceOptions: string[];
   rarityFilter: string[];
   onRarityFilterChange: (v: string[]) => void;
   vaultQualityFilter: string;
@@ -49,22 +41,17 @@ interface VariantsFilterBarProps {
 }
 
 export default function VariantsFilterBar({
+  options,
   searchQuery,
   onSearchQueryChange,
   characterFilter,
   onCharacterFilterChange,
-  characterOptions,
-  characterCounts,
   artistFilter,
   onArtistFilterChange,
-  artistOptions,
-  artistCounts,
   themeFilter,
   onThemeFilterChange,
-  themeOptions,
   sourceFilter,
   onSourceFilterChange,
-  sourceOptions,
   rarityFilter,
   onRarityFilterChange,
   vaultQualityFilter,
@@ -115,7 +102,7 @@ export default function VariantsFilterBar({
               label="Character"
               allLabel="All characters"
               values={characterFilter}
-              options={characterOptions.map((name) => ({ value: name, hint: share(characterCounts.get(name)) }))}
+              options={options.character}
               onChange={onCharacterFilterChange}
             />
           </div>
@@ -126,7 +113,7 @@ export default function VariantsFilterBar({
               label="Artist"
               allLabel="All artists"
               values={artistFilter}
-              options={artistOptions.map((name) => ({ value: name, hint: share(artistCounts.get(name)) }))}
+              options={options.artist}
               onChange={onArtistFilterChange}
             />
           </div>
@@ -137,7 +124,7 @@ export default function VariantsFilterBar({
               label="Theme"
               allLabel="All themes"
               values={themeFilter}
-              options={themeOptions.map((name) => ({ value: name }))}
+              options={options.theme}
               onChange={onThemeFilterChange}
             />
           </div>
@@ -148,7 +135,7 @@ export default function VariantsFilterBar({
               label="Source"
               allLabel="All sources"
               values={sourceFilter}
-              options={sourceOptions.map((name) => ({ value: name }))}
+              options={options.source}
               onChange={(values) => {
                 onSourceFilterChange(values);
                 if (!values.includes(VAULT_SOURCE_LABEL)) onVaultQualityFilterChange('all');
@@ -162,7 +149,7 @@ export default function VariantsFilterBar({
               label="Rarity"
               allLabel="All rarities"
               values={rarityFilter}
-              options={RARITY_TIERS.map((name) => ({ value: name }))}
+              options={RARITY_TIERS.flatMap((t) => options.rarity.filter((o) => o.value === t))}
               onChange={onRarityFilterChange}
             />
           </div>

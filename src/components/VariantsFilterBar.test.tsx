@@ -15,22 +15,29 @@ const cardColumns = {} as CardColumns;
 // layout), so look the field up by its label text instead of by role.
 function baseProps() {
   return {
+    options: {
+      character: [
+        { value: 'Iron Man', hint: '2/5' },
+        { value: 'Spider-Man', hint: '0/0' },
+      ],
+      artist: [{ value: 'Dan Hipp', hint: '1/4' }],
+      theme: [{ value: 'Cyber', hint: '1/1' }],
+      source: [
+        { value: 'General Pool', hint: '1/2' },
+        { value: VAULT_SOURCE_LABEL, hint: '0/1' },
+      ],
+      rarity: [{ value: 'Rare', hint: '1/1' }],
+    },
     searchQuery: '',
     onSearchQueryChange: vi.fn(),
     characterFilter: [] as string[],
     onCharacterFilterChange: vi.fn(),
-    characterOptions: ['Iron Man', 'Spider-Man'],
-    characterCounts: new Map([['Iron Man', { owned: 2, total: 5 }]]),
     artistFilter: [] as string[],
     onArtistFilterChange: vi.fn(),
-    artistOptions: ['Dan Hipp'],
-    artistCounts: new Map([['Dan Hipp', { owned: 1, total: 4 }]]),
     themeFilter: [] as string[],
     onThemeFilterChange: vi.fn(),
-    themeOptions: ['Cyber'],
     sourceFilter: [] as string[],
     onSourceFilterChange: vi.fn(),
-    sourceOptions: ['General Pool', VAULT_SOURCE_LABEL],
     rarityFilter: [] as string[],
     onRarityFilterChange: vi.fn(),
     vaultQualityFilter: 'all',
@@ -114,10 +121,10 @@ describe('VariantsFilterBar', () => {
     props.sourceFilter = [VAULT_SOURCE_LABEL];
     render(<VariantsFilterBar {...props} />);
     fireEvent.click(screen.getByRole('button', { name: 'Source' }));
-    fireEvent.click(screen.getByLabelText('General Pool'));
+    fireEvent.click(screen.getByLabelText(/General Pool/));
     expect(props.onSourceFilterChange).toHaveBeenCalledWith([VAULT_SOURCE_LABEL, 'General Pool']);
     expect(props.onVaultQualityFilterChange).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByLabelText(VAULT_SOURCE_LABEL));
+    fireEvent.click(screen.getByLabelText(new RegExp(VAULT_SOURCE_LABEL)));
     expect(props.onSourceFilterChange).toHaveBeenLastCalledWith([]);
     expect(props.onVaultQualityFilterChange).toHaveBeenCalledWith('all');
   });

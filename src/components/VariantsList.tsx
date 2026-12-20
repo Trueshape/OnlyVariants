@@ -9,7 +9,7 @@ import VariantsFilterBar from './VariantsFilterBar';
 import { compareByPrice } from '../utils/tierPrices';
 import { compareByRelease } from '../utils/releaseSort';
 import { VAULT_SOURCE_LABEL } from '../utils/vaultFilter';
-import { matchesFilters } from '../utils/summaryFilters';
+import { applyListFilters, facetOptions, type Facet, type ListFilters } from '../utils/listFilters';
 import LightboxHost from './LightboxHost';
 import { openLightbox } from './lightboxStore';
 import type { CardColumns } from '../hooks/useCardColumns';
@@ -82,65 +82,6 @@ export default function VariantsList({
     [allVariants]
   );
 
-  // Build the dropdown option lists from the actual data
-  const characterOptions = useMemo(
-    () => [...new Set(allVariants.map((v) => v.cardName))].sort(),
-    [allVariants]
-  );
-
-  const characterCounts = useMemo(() => {
-    const counts = new Map<string, { owned: number; total: number }>();
-    for (const v of allVariants) {
-      // Cards that aren't out yet can't be owned, so they don't count.
-      if (v.releaseStatus !== 'released') continue;
-      const count = counts.get(v.cardName) ?? { owned: 0, total: 0 };
-      count.total += 1;
-      if (ownedIds.has(v.id)) count.owned += 1;
-      counts.set(v.cardName, count);
-    }
-    return counts;
-  }, [allVariants, ownedIds]);
-
-  const artistCounts = useMemo(() => {
-    const counts = new Map<string, { owned: number; total: number }>();
-    for (const v of allVariants) {
-      if (v.releaseStatus !== 'released') continue;
-      for (const name of new Set(v.artName?.split(',').map((n) => n.trim()).filter(Boolean))) {
-        const count = counts.get(name) ?? { owned: 0, total: 0 };
-        count.total += 1;
-        if (ownedIds.has(v.id)) count.owned += 1;
-        counts.set(name, count);
-      }
-    }
-    return counts;
-  }, [allVariants, ownedIds]);
-
-  const artistOptions = useMemo(() => {
-    const names = new Set<string>();
-    allVariants.forEach((v) => {
-      v.artName
-        ?.split(',')
-        .map((n) => n.trim())
-        .filter(Boolean)
-        .forEach((n) => names.add(n));
-    });
-    return [...names].sort();
-  }, [allVariants]);
-
-  const themeOptions = useMemo(
-    () =>
-      [...new Set(allVariants.map((v) => v.variantName).filter((n) => n && n !== 'Unknown Variant'))].sort(),
-    [allVariants]
-  );
-
-  const sourceOptions = useMemo(() => {
-    const options = [...new Set(allVariants.map((v) => v.source).filter((s): s is string => !!s))].sort();
-    if (allVariants.some((v) => !!v.vaultQuality)) {
-      options.push(VAULT_SOURCE_LABEL);
-    }
-    return options;
-  }, [allVariants]);
-
   // The set of variant ids in the active tab's list (null for view tabs).
   const activeListIds =
     activeTab.kind === 'view' || !activeTab.listKey
@@ -149,75 +90,47 @@ export default function VariantsList({
 
   const isOwnedTab = activeTab.id === 'owned';
 
-  // The filter bar's choices, applied to any set of cards.
-  const applyFilters = useCallback(
-    (cards: Variant[]) => {
-      let variants = cards;
+  // The cards of the tab, before any filter.
+  const tabVariants = useMemo(() => {
+    if (activeTab.id === 'owned') return ownedVariants;
+    if (activeTab.id === 'unowned') return unownedVariants;
+    if (activeTab.id === 'unreleased') return unreleasedVariants;
+    if (activeTab.id === 'all' || !activeListIds) return allVariants;
+    const set = new Set(activeListIds);
+    return allVariants.filter((v) => set.has(v.id));
+  }, [allVariants, ownedVariants, unownedVariants, unreleasedVariants, activeTab, activeListIds]);
 
-      if (characterFilter.length) {
-        variants = variants.filter((v) => characterFilter.includes(v.cardName));
-      }
-      if (artistFilter.length) {
-        variants = variants.filter((v) =>
-          v.artName?.split(',').some((n) => artistFilter.includes(n.trim()))
-        );
-      }
-      if (themeFilter.length) {
-        variants = variants.filter((v) => themeFilter.includes(v.variantName));
-      }
-      if (sourceFilter.length) {
-        variants = variants.filter((v) =>
-          sourceFilter.some((s) => (s === VAULT_SOURCE_LABEL ? !!v.vaultQuality : v.source === s))
-        );
-      }
-      if (rarityFilter.length) {
-        variants = variants.filter((v) => rarityFilter.includes(v.rarity || 'Unknown'));
-      }
-      if (vaultQualityFilter !== 'all') {
-        variants = variants.filter(
-          (v) => v.vaultQuality === vaultQualityFilter || (!!v.source && sourceFilter.includes(v.source))
-        );
-      }
-
-      if (searchQuery) {
-        const q = searchQuery.toLowerCase();
-        variants = variants.filter(
-          (v) =>
-            v.cardName.toLowerCase().includes(q) ||
-            v.variantName.toLowerCase().includes(q) ||
-            v.artName?.toLowerCase().includes(q)
-        );
-      }
-
-      if (customFilter) {
-        const inList = (key: string, id: string) => listStore.list(key).has(id);
-        variants = variants.filter((v) => matchesFilters(v, customFilter.filters, inList));
-      }
-
-      return variants;
-    },
-    [characterFilter, artistFilter, themeFilter, sourceFilter, rarityFilter, vaultQualityFilter, searchQuery, customFilter, listStore]
+  const filters = useMemo<ListFilters>(
+    () => ({
+      search: searchQuery,
+      character: characterFilter,
+      artist: artistFilter,
+      theme: themeFilter,
+      source: sourceFilter,
+      rarity: rarityFilter,
+      vaultQuality: vaultQualityFilter,
+      custom: customFilter,
+      inList: (key, id) => listStore.list(key).has(id),
+    }),
+    [searchQuery, characterFilter, artistFilter, themeFilter, sourceFilter, rarityFilter, vaultQualityFilter, customFilter, listStore]
   );
 
+  // In these tabs every card is owned, or none is: one number says it all.
+  const plainCounts = ['owned', 'unowned', 'wishlist', 'unreleased'].includes(activeTab.id);
+
+  const options = useMemo(() => {
+    const of = (facet: Facet) => facetOptions(tabVariants, filters, facet, plainCounts ? undefined : ownedIds);
+    return {
+      character: of('character'),
+      artist: of('artist'),
+      theme: of('theme'),
+      source: of('source'),
+      rarity: of('rarity'),
+    };
+  }, [tabVariants, filters, plainCounts, ownedIds]);
+
   const filteredVariants = useMemo(() => {
-    let variants = allVariants;
-
-    if (activeTab.id === 'owned') {
-      variants = ownedVariants;
-    } else if (activeTab.id === 'unowned') {
-      variants = unownedVariants;
-    } else if (activeTab.id === 'unreleased') {
-      variants = unreleasedVariants;
-    } else if (activeTab.id === 'all') {
-      variants = allVariants;
-    } else if (activeListIds) {
-      const set = new Set(activeListIds);
-      variants = allVariants.filter((v) => set.has(v.id));
-    }
-
-    variants = applyFilters(variants);
-
-    const sorted = [...variants];
+    const sorted = applyListFilters(tabVariants, filters);
     switch (sortBy) {
       case 'name-asc':
         sorted.sort((a, b) => a.cardName.localeCompare(b.cardName));
@@ -259,17 +172,7 @@ export default function VariantsList({
     }
 
     return sorted;
-  }, [
-    allVariants,
-    ownedVariants,
-    unownedVariants,
-    unreleasedVariants,
-    activeTab,
-    activeListIds,
-    acquisitionDates,
-    applyFilters,
-    sortBy,
-  ]);
+  }, [tabVariants, filters, acquisitionDates, sortBy]);
 
   const filteredOwnership = useMemo(() => {
     // Owned would always read 100%, Unowned and Wishlist 0%: no share there.
@@ -350,18 +253,13 @@ export default function VariantsList({
         onSearchQueryChange={view.setSearchQuery}
         characterFilter={characterFilter}
         onCharacterFilterChange={view.setCharacterFilter}
-        characterOptions={characterOptions}
-        characterCounts={characterCounts}
+        options={options}
         artistFilter={artistFilter}
         onArtistFilterChange={view.setArtistFilter}
-        artistOptions={artistOptions}
-        artistCounts={artistCounts}
         themeFilter={themeFilter}
         onThemeFilterChange={view.setThemeFilter}
-        themeOptions={themeOptions}
         sourceFilter={sourceFilter}
         onSourceFilterChange={setSourceFilter}
-        sourceOptions={sourceOptions}
         rarityFilter={rarityFilter}
         onRarityFilterChange={view.setRarityFilter}
         vaultQualityFilter={vaultQualityFilter}
