@@ -6,6 +6,7 @@ import { useListView } from '../hooks/useListView';
 import TabBar from './TabBar';
 import VariantCard from './VariantCard';
 import VariantsFilterBar from './VariantsFilterBar';
+import { compareByPrice } from '../utils/tierPrices';
 import { VAULT_SOURCE_LABEL } from '../utils/vaultFilter';
 import LightboxHost from './LightboxHost';
 import { openLightbox } from './lightboxStore';
@@ -43,7 +44,7 @@ export default function VariantsList({
   activeTabId,
   setActiveTabId,
 }: VariantsListProps) {
-  const { listStore } = useCardConfig();
+  const { listStore, badgeColors } = useCardConfig();
   const view = useListView(activeTabId);
   const {
     searchQuery,
@@ -200,6 +201,9 @@ export default function VariantsList({
             (RARITY_ORDER[a.rarity || 'Unknown'] ?? 5) - (RARITY_ORDER[b.rarity || 'Unknown'] ?? 5)
         );
         break;
+      case 'price':
+        sorted.sort(compareByPrice);
+        break;
       case 'date-added': {
         // Vera data di acquisizione in gioco (da CollectionState.json), non
         // quando la carta e' stata aggiunta a una lista nell'app.
@@ -328,6 +332,7 @@ export default function VariantsList({
         filteredCount={filteredVariants.length}
         activeTabTotal={activeTabTotal}
         cardColumns={cardColumns}
+        badgeColors={badgeColors}
       />
 
       <div className="variants-grid">

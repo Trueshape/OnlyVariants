@@ -1,7 +1,9 @@
 import { Search, X } from 'lucide-react';
 import type { CardColumns } from '../hooks/useCardColumns';
 import type { SortOption } from '../hooks/useListView';
-import { VAULT_SOURCE_LABEL, VAULT_QUALITY_TIERS } from '../utils/vaultFilter';
+import { VAULT_QUALITIES, type UseBadgeColors } from '../hooks/useBadgeColors';
+import { badgeStyle } from '../utils/color';
+import { VAULT_SOURCE_LABEL } from '../utils/vaultFilter';
 import CardScaleControl from './CardScaleControl';
 
 const RARITY_TIERS = ['Rare', 'SuperRare', 'Ultimate', 'Spotlight', 'Unknown'];
@@ -33,6 +35,7 @@ interface VariantsFilterBarProps {
   filteredCount: number;
   activeTabTotal: number;
   cardColumns: CardColumns;
+  badgeColors: UseBadgeColors;
 }
 
 export default function VariantsFilterBar({
@@ -62,6 +65,7 @@ export default function VariantsFilterBar({
   filteredCount,
   activeTabTotal,
   cardColumns,
+  badgeColors,
 }: VariantsFilterBarProps) {
   return (
     <>
@@ -166,6 +170,7 @@ export default function VariantsFilterBar({
               <option value="date-newest">Release Date (newest)</option>
               <option value="date-oldest">Release Date (oldest)</option>
               <option value="rarity">Rarity</option>
+              <option value="price">Price</option>
               {isOwnedTab && (
                 <>
                   <option value="date-added">Acquisition Date (newest)</option>
@@ -202,10 +207,15 @@ export default function VariantsFilterBar({
             >
               All
             </button>
-            {VAULT_QUALITY_TIERS.map((tier) => (
+            {VAULT_QUALITIES.map((tier) => (
               <button
                 key={tier}
-                className={`rarity-chip vault-chip ${vaultQualityFilter === tier ? 'active' : ''}`}
+                className="rarity-chip"
+                style={
+                  vaultQualityFilter === tier
+                    ? badgeStyle(badgeColors.get(`vault:${tier}`), 0.35, 1)
+                    : { color: badgeColors.get(`vault:${tier}`) }
+                }
                 onClick={() => onVaultQualityFilterChange(tier)}
               >
                 {tier}

@@ -3,7 +3,8 @@ import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, fireEvent } from '@testing-library/react';
 import VariantsFilterBar from './VariantsFilterBar';
-import { VAULT_SOURCE_LABEL, VAULT_QUALITY_TIERS } from '../utils/vaultFilter';
+import { VAULT_SOURCE_LABEL } from '../utils/vaultFilter';
+import { DEFAULT_BADGE_COLORS, VAULT_QUALITIES } from '../hooks/useBadgeColors';
 import type { CardColumns } from '../hooks/useCardColumns';
 
 afterEach(() => cleanup());
@@ -47,6 +48,12 @@ function baseProps() {
     filteredCount: 12,
     activeTabTotal: 20,
     cardColumns,
+    badgeColors: {
+      get: (key: keyof typeof DEFAULT_BADGE_COLORS) => DEFAULT_BADGE_COLORS[key],
+      isCustomized: () => false,
+      set: () => {},
+      reset: () => {},
+    },
   };
 }
 
@@ -80,7 +87,7 @@ describe('VariantsFilterBar', () => {
 
     rerender(<VariantsFilterBar {...props} sourceFilter={VAULT_SOURCE_LABEL} />);
     expect(screen.getByText('Filter by Vault quality')).toBeInTheDocument();
-    for (const tier of VAULT_QUALITY_TIERS) {
+    for (const tier of VAULT_QUALITIES) {
       expect(screen.getByRole('button', { name: tier })).toBeInTheDocument();
     }
   });

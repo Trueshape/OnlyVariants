@@ -56,3 +56,16 @@ export function getVariantPrice(variant: {
   if (isUnreleased) return undefined;
   return estimatedTierPrice(variant);
 }
+
+// Sort order by price, lowest first. Gold and tokens aren't comparable, so all
+// gold prices come first, then all token ones; cards with no price go last.
+const CURRENCY_ORDER = { gold: 0, token: 1 };
+export function compareByPrice(
+  a: Parameters<typeof getVariantPrice>[0],
+  b: Parameters<typeof getVariantPrice>[0]
+): number {
+  const pa = getVariantPrice(a);
+  const pb = getVariantPrice(b);
+  if (!pa || !pb) return Number(!pa) - Number(!pb);
+  return CURRENCY_ORDER[pa.currency] - CURRENCY_ORDER[pb.currency] || pa.amount - pb.amount;
+}

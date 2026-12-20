@@ -6,6 +6,7 @@ export type SortOption =
   | 'date-newest'
   | 'date-oldest'
   | 'rarity'
+  | 'price'
   | 'date-added'
   | 'date-added-oldest';
 

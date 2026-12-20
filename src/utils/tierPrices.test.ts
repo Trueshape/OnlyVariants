@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estimatedTierPrice, getVariantPrice } from './tierPrices';
+import { compareByPrice, estimatedTierPrice, getVariantPrice } from './tierPrices';
 
 describe('estimatedTierPrice', () => {
   it('prices standard rarities in gold', () => {
@@ -50,5 +50,24 @@ describe('getVariantPrice', () => {
 
   it('returns undefined for a released card with no priceable tier', () => {
     expect(getVariantPrice({ releaseStatus: 'released', rarity: 'Unknown' })).toBeUndefined();
+  });
+});
+
+describe('compareByPrice', () => {
+  it('lists gold prices, then token prices, then cards without a price, each lowest first', () => {
+    const cards = [
+      { id: 'none', releaseStatus: 'unreleased' as const, rarity: 'Rare' },
+      { id: 'ultimate', releaseStatus: 'released' as const, rarity: 'Ultimate' },
+      { id: 'exquisite', releaseStatus: 'released' as const, vaultQuality: 'Exquisite' },
+      { id: 'spotlight', releaseStatus: 'released' as const, rarity: 'Spotlight' },
+      { id: 'rare', releaseStatus: 'released' as const, rarity: 'Rare' },
+    ];
+    expect([...cards].sort(compareByPrice).map((c) => c.id)).toEqual([
+      'rare',
+      'exquisite',
+      'spotlight',
+      'ultimate',
+      'none',
+    ]);
   });
 });

@@ -5,20 +5,24 @@ import { useCallback, useEffect, useState } from 'react';
 export type RarityTier = 'Rare' | 'SuperRare' | 'Ultimate' | 'Spotlight';
 export const RARITY_TIERS: RarityTier[] = ['Rare', 'SuperRare', 'Ultimate', 'Spotlight'];
 
+// Collector's Vault qualities, cheapest first.
+export type VaultQuality = 'Amazing' | 'Sensational' | 'Exquisite';
+export const VAULT_QUALITIES: VaultQuality[] = ['Amazing', 'Sensational', 'Exquisite'];
+
 export type PriceCurrency = 'gold' | 'token';
 export const PRICE_CURRENCIES: PriceCurrency[] = ['gold', 'token'];
 
 // Every distinct badge/chip shown on a card. One color each - the badge's
 // background/border are derived from it (see utils/color.ts badgeStyle),
-// so picking a color re-themes the whole pill consistently. Rarity and
-// Price are per-tier/per-currency rather than one key each, so e.g. gold
+// so picking a color re-themes the whole pill consistently. Rarity, Vault
+// quality and Price are per-tier/per-currency rather than one key each, so e.g. gold
 // and token prices can have their own color.
 export type BadgeKey =
   | 'source'
   | `rarity:${RarityTier}`
   | 'artist'
   | 'theme'
-  | 'vaultQuality'
+  | `vault:${VaultQuality}`
   | `price:${PriceCurrency}`
   | 'bundle';
 
@@ -27,7 +31,7 @@ export const BADGE_KEYS: BadgeKey[] = [
   ...RARITY_TIERS.map((t) => `rarity:${t}` as const),
   'artist',
   'theme',
-  'vaultQuality',
+  ...VAULT_QUALITIES.map((q) => `vault:${q}` as const),
   ...PRICE_CURRENCIES.map((c) => `price:${c}` as const),
   'bundle',
 ];
@@ -51,7 +55,7 @@ export const BADGE_LABELS: Record<BadgeKey, string> = {
   ),
   artist: 'Artist',
   theme: 'Theme',
-  vaultQuality: 'Vault Quality',
+  ...Object.fromEntries(VAULT_QUALITIES.map((q) => [`vault:${q}`, `Vault: ${q}`])),
   ...Object.fromEntries(
     PRICE_CURRENCIES.map((c) => [`price:${c}`, `Price: ${PRICE_CURRENCY_LABELS[c]}`])
   ),
@@ -60,13 +64,16 @@ export const BADGE_LABELS: Record<BadgeKey, string> = {
 
 const STORAGE_KEY = 'marvelSnapBadgeColors';
 
-// Matches each badge's previous hardcoded color (every rarity tier, and
+// The Vault qualities use the game's own frame colors (blue, purple, gold),
+// sampled from its Collector's Vault screen. The rest match each badge's previous hardcoded color (every rarity tier, and
 // both price currencies, shared one color each), so turning this feature on
 // doesn't change anything until the user picks something else.
 export const DEFAULT_BADGE_COLORS: Record<BadgeKey, string> = {
   source: '#2ecc71',
   ...Object.fromEntries(RARITY_TIERS.map((t) => [`rarity:${t}`, '#8fa1f7'])),
-  vaultQuality: '#c39bd3',
+  'vault:Amazing': '#31bbff',
+  'vault:Sensational': '#c785f3',
+  'vault:Exquisite': '#fad057',
   artist: '#dfe2e8',
   theme: '#dfe2e8',
   ...Object.fromEntries(PRICE_CURRENCIES.map((c) => [`price:${c}`, '#dfe2e8'])),

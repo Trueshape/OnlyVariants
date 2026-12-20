@@ -5,6 +5,7 @@ import {
   BADGE_LABELS,
   RARITY_TIERS,
   RARITY_TIER_LABELS,
+  VAULT_QUALITIES,
   PRICE_CURRENCIES,
   PRICE_CURRENCY_LABELS,
   type BadgeKey,
@@ -18,18 +19,19 @@ interface BadgeColorSettingsProps {
 }
 
 const RARITY_KEYS: BadgeKey[] = RARITY_TIERS.map((t): BadgeKey => `rarity:${t}`);
+const VAULT_KEYS: BadgeKey[] = VAULT_QUALITIES.map((q): BadgeKey => `vault:${q}`);
 const PRICE_KEYS: BadgeKey[] = PRICE_CURRENCIES.map((c): BadgeKey => `price:${c}`);
-const GROUPED_KEYS = new Set([...RARITY_KEYS, ...PRICE_KEYS]);
+const GROUPED_KEYS = new Set([...RARITY_KEYS, ...VAULT_KEYS, ...PRICE_KEYS]);
 
 // Everything not part of a group, in their original BADGE_KEYS order, split
 // at the point each group's header row goes (right after 'source', right
-// after 'vaultQuality') so Rarity/Price still land where their tiers used to.
+// after 'theme') so each group lands where its tiers are in BADGE_KEYS.
 const OTHER_KEYS = BADGE_KEYS.filter((k) => !GROUPED_KEYS.has(k));
 const sourceIndex = OTHER_KEYS.indexOf('source');
-const vaultQualityIndex = OTHER_KEYS.indexOf('vaultQuality');
+const themeIndex = OTHER_KEYS.indexOf('theme');
 const BEFORE_RARITY = OTHER_KEYS.slice(0, sourceIndex + 1);
-const BETWEEN = OTHER_KEYS.slice(sourceIndex + 1, vaultQualityIndex + 1);
-const AFTER_PRICE = OTHER_KEYS.slice(vaultQualityIndex + 1);
+const BETWEEN = OTHER_KEYS.slice(sourceIndex + 1, themeIndex + 1);
+const AFTER_PRICE = OTHER_KEYS.slice(themeIndex + 1);
 
 export default function BadgeColorSettings({ badgeColors }: BadgeColorSettingsProps) {
   return (
@@ -58,6 +60,14 @@ export default function BadgeColorSettings({ badgeColors }: BadgeColorSettingsPr
         {BETWEEN.map((key) => (
           <BadgeColorRow key={key} badgeKey={key} badgeColors={badgeColors} />
         ))}
+
+        <BadgeGroup
+          groupLabel="Vault Quality"
+          keys={VAULT_QUALITIES}
+          keyFor={(q) => `vault:${q}`}
+          labelFor={(q) => q}
+          badgeColors={badgeColors}
+        />
 
         <BadgeGroup
           groupLabel="Price"

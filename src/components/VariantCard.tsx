@@ -287,7 +287,7 @@ const VariantCardView = memo(function VariantCardView({
               <span className="info-label">Vault Quality:</span>
               <span
                 className={`info-value info-value-vault ${onFilterVaultQuality ? 'info-value-clickable' : ''}`}
-                style={badgeStyle(badgeGet('vaultQuality'), 0.2, 0.45)}
+                style={badgeStyle(badgeGet(`vault:${variant.vaultQuality}` as BadgeKey), 0.2, 0.45)}
                 onClick={onFilterVaultQuality ? () => onFilterVaultQuality(variant.vaultQuality!) : undefined}
                 role={onFilterVaultQuality ? 'button' : undefined}
                 title={onFilterVaultQuality ? `Filter by Vault quality: ${variant.vaultQuality}` : undefined}
