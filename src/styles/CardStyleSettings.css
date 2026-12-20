@@ -48,6 +48,14 @@
   border: 1px solid #23262e;
   border-radius: 0.75rem;
   overflow: hidden;
+  /* As tall as the live preview: the rows share the extra height. */
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+
+.css-table .css-row:not(.css-row-head) {
+  flex: 1 0 auto;
 }
 
 .css-row {
