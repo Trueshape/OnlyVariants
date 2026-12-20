@@ -158,9 +158,9 @@ describe('VariantCard', () => {
   });
 
   it.each([
-    [0, 'Unreleased · today'],
-    [1, 'Unreleased · in 1 day'],
-    [16, 'Unreleased · in 16 days'],
+    [0, 'Today'],
+    [1, 'In 1 day'],
+    [16, 'In 16 days'],
   ])('counts down %i days to the release', (days, label) => {
     const release = new Date();
     release.setDate(release.getDate() + days);

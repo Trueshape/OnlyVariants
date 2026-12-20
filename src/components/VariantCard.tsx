@@ -33,20 +33,21 @@ interface VariantCardProps {
 }
 
 
-// What the Unreleased bar adds about the release day, if it is known: the date
-// (year only when it isn't the current one) or the calendar days still to go.
-function releaseSuffix(iso: string | undefined, info: StatusStyle['releaseInfo']) {
+// Text of the Unreleased bar. With a known release day it's either the label plus
+// the date (year only when it isn't the current one), or just the calendar days
+// still to go.
+function unreleasedBarText(label: string, iso: string | undefined, info: StatusStyle['releaseInfo']) {
   const date = new Date(iso || '');
-  if (isNaN(date.getTime())) return '';
+  if (isNaN(date.getTime())) return label;
   const today = new Date();
   if (info === 'countdown') {
     // Rounded, so a 23 or 25 hour day (DST) still counts as one.
     const days = Math.round((new Date(date).setHours(0, 0, 0, 0) - new Date(today).setHours(0, 0, 0, 0)) / 86_400_000);
-    if (days < 0) return '';
-    if (days === 0) return ' · today';
-    return ` · in ${days} ${days === 1 ? 'day' : 'days'}`;
+    if (days < 0) return label;
+    if (days === 0) return 'Today';
+    return `In ${days} ${days === 1 ? 'day' : 'days'}`;
   }
-  return ` · ${date.toLocaleDateString('en-US', {
+  return `${label} · ${date.toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
     year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric',
@@ -131,7 +132,7 @@ const VariantCardView = memo(function VariantCardView({
   // The corner ribbon is too short to fit a date.
   const indicatorText =
     activeIndicator?.key === 'unreleased' && activeIndicator.config.style === 'bar'
-      ? activeIndicator.label + releaseSuffix(variant.releaseDate, statusGet('unreleased').releaseInfo)
+      ? unreleasedBarText(activeIndicator.label, variant.releaseDate, statusGet('unreleased').releaseInfo)
       : activeIndicator?.label;
 
   // Same one-at-a-time rule for the card border, but with owned/unowned as
