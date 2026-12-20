@@ -1,32 +1,33 @@
-/* Every size follows the page width, so half and full screen look the same. */
+/* Every size follows the width of .summary, so half and full screen look the
+   same. The width is also capped by the window height: no scrolling. */
 .summary {
   container-type: inline-size;
-  width: 80%;
+  width: min(96%, calc((100vh - 7rem) * 2.1));
   margin: 0 auto;
-  padding: 1rem 0 3rem;
+  padding: 0;
 }
 
 .summary h2 {
-  font-size: 2cqw;
-  margin: 2.5cqw 0 1.2cqw;
+  font-size: 1.4cqw;
+  margin: 1cqw 0 0.6cqw;
   color: #f2f3f5;
 }
 
 .summary-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.2cqw;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.8cqw;
 }
 
 .summary-card {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  column-gap: 1cqw;
-  padding: 1.4cqw 1.8cqw;
+  column-gap: 0.5cqw;
+  padding: 0.7cqw 1cqw;
   background: #161920;
   border: 1px solid #23262e;
-  border-radius: 1cqw;
+  border-radius: 0.7cqw;
   color: #f2f3f5;
   text-decoration: none;
 }
@@ -35,27 +36,32 @@
   border-color: #5b7cfa;
 }
 
+/* The overall total takes a whole row. */
+.summary section:first-child .summary-card {
+  grid-column: 1 / -1;
+}
+
 .summary-label {
-  font-size: 1.7cqw;
+  font-size: 1.2cqw;
   font-weight: 700;
 }
 
 .summary-count {
   grid-row: 2;
-  font-size: 1.4cqw;
+  font-size: 1cqw;
   color: #7d8493;
 }
 
 .summary-percent {
   grid-column: 2;
   grid-row: 1 / span 2;
-  font-size: 3cqw;
+  font-size: 1.8cqw;
 }
 
 .summary-track {
   grid-column: 1 / -1;
-  height: 0.6cqw;
-  margin-top: 0.8cqw;
+  height: 0.4cqw;
+  margin-top: 0.5cqw;
   background: #23262e;
   border-radius: 1cqw;
   overflow: hidden;
