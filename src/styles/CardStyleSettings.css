@@ -10,6 +10,39 @@
   margin-bottom: 1rem;
 }
 
+/* Table on the left, live preview of one card on the right. */
+.css-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.css-live-preview {
+  position: sticky;
+  top: 4.5rem;
+}
+
+.css-live-preview label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  color: #7d8493;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.css-live-preview select {
+  min-width: 0;
+}
+
+/* Only a sample: no hover lift, no right-click list menu. */
+.css-live-preview-card {
+  pointer-events: none;
+}
+
 .css-table {
   background: #161920;
   border: 1px solid #23262e;
@@ -227,6 +260,15 @@
 }
 
 @media (max-width: 900px) {
+  .css-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .css-live-preview {
+    position: static;
+    max-width: 220px;
+  }
+
   .css-row {
     grid-template-columns: 1fr;
     gap: 0.6rem;

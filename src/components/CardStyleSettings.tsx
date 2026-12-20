@@ -1,12 +1,15 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
+import type { Variant } from '../types/variant';
 import type { TabDef } from '../hooks/useTabs';
 import type { IndicatorStyle, StatusStyle, UseStatusStyles } from '../hooks/useStatusStyles';
 import type { CardFrame } from '../hooks/useCardFrame';
 import { hexToRgba } from '../utils/color';
+import CardStylePreview from './CardStylePreview';
 import '../styles/CardStyleSettings.css';
 
 interface CardStyleSettingsProps {
+  allVariants: Variant[];
   /** Every tab (view + list), for the "hide on" checklist. */
   allTabs: TabDef[];
   listTabs: TabDef[];
@@ -16,6 +19,7 @@ interface CardStyleSettingsProps {
 }
 
 export default function CardStyleSettings({
+  allVariants,
   allTabs,
   listTabs,
   statusStyles,
@@ -31,6 +35,8 @@ export default function CardStyleSettings({
     ],
     [listTabs]
   );
+  // The preview follows the row being edited.
+  const [previewKey, setPreviewKey] = useState('unreleased');
 
   return (
     <div className="card-style-settings">
@@ -57,23 +63,32 @@ export default function CardStyleSettings({
         </label>
       </div>
 
-      <div className="css-table">
-        <div className="css-row css-row-head">
-          <span>Status</span>
-          <span>Border</span>
-          <span>Indicator</span>
-          <span>Hide on</span>
-          <span>Preview</span>
+      <div className="css-layout">
+        <div className="css-table">
+          <div className="css-row css-row-head">
+            <span>Status</span>
+            <span>Border</span>
+            <span>Indicator</span>
+            <span>Hide on</span>
+            <span>Preview</span>
+          </div>
+          {rows.map((row) => (
+            <StatusRowEditor
+              key={row.key}
+              rowKey={row.key}
+              label={row.label}
+              allTabs={allTabs}
+              statusStyles={statusStyles}
+              onInteract={() => setPreviewKey(row.key)}
+            />
+          ))}
         </div>
-        {rows.map((row) => (
-          <StatusRowEditor
-            key={row.key}
-            rowKey={row.key}
-            label={row.label}
-            allTabs={allTabs}
-            statusStyles={statusStyles}
-          />
-        ))}
+        <CardStylePreview
+          allVariants={allVariants}
+          statuses={rows}
+          statusKey={previewKey}
+          onStatusChange={setPreviewKey}
+        />
       </div>
     </div>
   );
@@ -84,9 +99,11 @@ interface StatusRowEditorProps {
   label: string;
   allTabs: TabDef[];
   statusStyles: UseStatusStyles;
+  /** Any click or change in the row. */
+  onInteract: () => void;
 }
 
-function StatusRowEditor({ rowKey, label, allTabs, statusStyles }: StatusRowEditorProps) {
+function StatusRowEditor({ rowKey, label, allTabs, statusStyles, onInteract }: StatusRowEditorProps) {
   const style = statusStyles.get(rowKey);
   const customized = statusStyles.isCustomized(rowKey);
 
@@ -95,7 +112,7 @@ function StatusRowEditor({ rowKey, label, allTabs, statusStyles }: StatusRowEdit
   };
 
   return (
-    <div className="css-row">
+    <div className="css-row" onClick={onInteract} onChange={onInteract}>
       <span className="css-label">{label}</span>
 
       <div className="css-cell css-border-cell">

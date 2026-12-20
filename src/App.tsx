@@ -156,6 +156,7 @@ function App() {
                 path="/settings"
                 element={
                   <SettingsPage
+                    allVariants={allVariants}
                     allTabs={tabs.tabs}
                     listTabs={listTabs}
                     statusStyles={statusStyles}

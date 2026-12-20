@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { Download, Upload } from 'lucide-react';
+import type { Variant } from '../types/variant';
 import type { TabDef } from '../hooks/useTabs';
 import type { UseStatusStyles } from '../hooks/useStatusStyles';
 import type { UseBadgeColors } from '../hooks/useBadgeColors';
@@ -10,6 +11,7 @@ import BadgeColorSettings from './BadgeColorSettings';
 import '../styles/SettingsPage.css';
 
 interface SettingsPageProps {
+  allVariants: Variant[];
   allTabs: TabDef[];
   listTabs: TabDef[];
   statusStyles: UseStatusStyles;
@@ -19,6 +21,7 @@ interface SettingsPageProps {
 }
 
 export default function SettingsPage({
+  allVariants,
   allTabs,
   listTabs,
   statusStyles,
@@ -72,6 +75,7 @@ export default function SettingsPage({
 
       <section className="settings-section">
         <CardStyleSettings
+          allVariants={allVariants}
           allTabs={allTabs}
           listTabs={listTabs}
           statusStyles={statusStyles}
