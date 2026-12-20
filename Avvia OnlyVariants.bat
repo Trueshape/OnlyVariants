@@ -17,10 +17,12 @@ if not exist "node_modules" (
 
 echo Avvio del server di sviluppo...
 echo Il sito si aprira automaticamente nel browser tra qualche secondo.
-echo Per chiudere il server, chiudi questa finestra.
+echo Questa finestra si chiude da sola quando chiudi la pagina del sito.
 echo.
 
 REM --open: il browser si apre solo quando il server e' pronto
+set ONLYVARIANTS_AUTOCLOSE=1
 call npm run dev -- --open
 
-pause
+REM Resta aperta solo se c'e' un errore da leggere
+if errorlevel 1 pause
