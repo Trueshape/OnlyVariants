@@ -1,21 +1,21 @@
 .variant-card {
-  background: #1c1f26;
+  /* Same color as the page, so the area around the card art looks
+     transparent. */
+  background: #0f1115;
   border-radius: 0.85rem;
   overflow: hidden;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.2s ease;
+  transition: transform 0.3s ease, border-color 0.2s ease;
   display: flex;
   flex-direction: column;
   height: 100%;
-  /* Every card gets a faint outline for definition; a status border color
-     (owned / unowned / wishlist / any list, configurable on the Card styles
-     settings page) is set inline per card when one applies. */
-  border: 1px solid #2a2e37;
+  /* Invisible by default; a status border color (owned / unowned / wishlist /
+     any list, configurable on the Card styles settings page) is set inline
+     per card when one applies. */
+  border: 1px solid transparent;
 }
 
 .variant-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
 }
 
 .variant-card.unreleased {
@@ -31,7 +31,6 @@
      46px top / 16px bottom / 62px each side. Fallback: approximate the
      inner art ratio and bias the framing down a touch. */
   aspect-ratio: 63 / 80;
-  background: linear-gradient(135deg, #2a2e38 0%, #1c1f26 100%);
   overflow: hidden;
 }
 
