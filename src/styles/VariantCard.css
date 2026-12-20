@@ -109,11 +109,12 @@
   pointer-events: none;
 }
 
-/* Without the panel there are no rounded corners to follow, so the bar can be
-   narrowed ("Bar width" setting) to line up with the frame in the art. */
+/* Without the panel the bar can be narrowed ("Bar width" setting) to line up
+   with the frame in the art, and has rounded top corners of its own. */
 .app:not(.card-bg) .card-hero-status-bar {
   left: calc((100% - 100% * var(--bar-width, 1)) / 2);
   right: calc((100% - 100% * var(--bar-width, 1)) / 2);
+  border-radius: var(--bar-radius, 0) var(--bar-radius, 0) 0 0;
 }
 
 .card-hero-status-bar span {

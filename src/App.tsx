@@ -111,6 +111,8 @@ function App() {
             '--bar-offset': cardFrame.barOffset,
             // Once moved down, the bar goes behind the card art.
             '--bar-layer': cardFrame.barOffset > 0 ? -1 : 2,
+            // Past 6% the bar reaches the frame in the art, so its corners are square.
+            '--bar-radius': cardFrame.barOffset <= 0.06 ? '4cqw' : '0',
           } as CSSProperties
         }
       >
