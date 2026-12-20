@@ -43,10 +43,12 @@ function load(): Both {
 }
 
 // Don't let the grid get absurdly cramped on small windows.
-function maxColsForWidth(w: number) {
+function maxColsForWidth(w: number, compact: boolean) {
   if (w < 380) return 1;
   if (w < 560) return 2;
   if (w < 820) return 4;
+  // Image-only cards scale down cleanly, so from here on keep the chosen count.
+  if (compact) return MAX_COMPACT;
   if (w < 1100) return 6;
   if (w < 1500) return 9;
   return MAX_COMPACT;
@@ -70,12 +72,10 @@ export interface CardColumns {
  */
 export function useCardColumns(compact: boolean): CardColumns {
   const [both, setBoth] = useState<Both>(load);
-  const [maxFit, setMaxFit] = useState<number>(() =>
-    typeof window === 'undefined' ? MAX_COMPACT : maxColsForWidth(window.innerWidth)
-  );
+  const [windowWidth, setWindowWidth] = useState(() => window.innerWidth);
 
   useEffect(() => {
-    const onResize = () => setMaxFit(maxColsForWidth(window.innerWidth));
+    const onResize = () => setWindowWidth(window.innerWidth);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -90,7 +90,7 @@ export function useCardColumns(compact: boolean): CardColumns {
 
   const modeMax = maxForMode(compact);
   const columns = Math.min(compact ? both.compact : both.normal, modeMax);
-  const effective = Math.min(columns, maxFit);
+  const effective = Math.min(columns, maxColsForWidth(windowWidth, compact));
 
   useEffect(() => {
     document.documentElement.dataset.cardCols = String(effective);

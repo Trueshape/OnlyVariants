@@ -1,4 +1,10 @@
+/* Everything on a card is sized from the card's own width (cqw), never in
+   fixed px/rem, so a card looks the same at any window size and any number of
+   cards per row. --u is the card's "1rem": 16px on a 240px wide card, with a
+   floor that keeps the details readable on very small cards. */
 .variant-card {
+  container-type: inline-size;
+  --u: max(0.7rem, 6.667cqw);
   /* Same color as the page, so the area around the card art looks
      transparent. */
   background: #0f1115;
@@ -101,7 +107,7 @@
 }
 
 .card-hero-status-bar span {
-  font-size: 0.62rem;
+  font-size: 4.2cqw;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -111,10 +117,12 @@
 
 .card-hero-ribbon {
   position: absolute;
-  top: 19px;
-  left: -50px;
+  /* Centered on the corner diagonal, close enough to leave the cost clear. */
+  top: 6cqw;
+  left: -16.6cqw;
   z-index: 2;
-  width: 150px;
+  width: 50cqw;
+  height: 4.8cqw;
   transform: rotate(-45deg);
   transform-origin: center;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
@@ -125,8 +133,8 @@
 }
 
 .card-hero-ribbon span {
-  padding: 0.1rem 0;
-  font-size: 0.52rem;
+  font-size: 3.2cqw;
+  line-height: 1;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -153,7 +161,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: #ffffff;
-  font-size: 1.05rem;
+  font-size: calc(1.05 * var(--u));
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -172,11 +180,11 @@
 
 .card-body {
   position: relative;
-  padding: 0.85rem 1rem 1.1rem;
+  padding: calc(0.85 * var(--u)) calc(1 * var(--u)) calc(1.1 * var(--u));
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: calc(0.65 * var(--u));
 }
 
 /* Not flex: badges flow as inline content and wrap only when a line is
@@ -190,16 +198,16 @@
 .chip-row > .chip {
   display: inline-flex;
   vertical-align: middle;
-  margin: 0 0.3rem 0.4rem 0;
+  margin: 0 calc(0.3 * var(--u)) calc(0.4 * var(--u)) 0;
 }
 
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.2rem;
-  padding: 0.26rem 0.4rem;
+  gap: calc(0.2 * var(--u));
+  padding: calc(0.26 * var(--u)) calc(0.4 * var(--u));
   border-radius: 999px;
-  font-size: 0.66rem;
+  font-size: calc(0.66 * var(--u));
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.01em;
@@ -225,7 +233,7 @@
    set inline per card - only shape lives here. */
 .chip-source,
 .chip-rarity {
-  border-radius: 0.35rem;
+  border-radius: calc(0.35 * var(--u));
 }
 
 .info-rows {
@@ -233,19 +241,21 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 0.5rem;
+  gap: calc(0.5 * var(--u));
 }
 
 .info-row {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8125rem;
+  gap: calc(0.4 * var(--u));
+  font-size: calc(0.8125 * var(--u));
   color: #9aa0ab;
 }
 
 .info-row svg {
   flex-shrink: 0;
+  width: calc(0.8125 * var(--u));
+  height: calc(0.8125 * var(--u));
   color: #6b7280;
 }
 
@@ -258,7 +268,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 0.3rem;
+  gap: calc(0.3 * var(--u));
   max-width: 65%;
 }
 
@@ -267,10 +277,10 @@
    shorthand's width/style; its color is the inline one. */
 .info-value {
   border: 1px solid;
-  padding: 0.15rem 0.55rem;
-  border-radius: 0.35rem;
+  padding: calc(0.15 * var(--u)) calc(0.55 * var(--u));
+  border-radius: calc(0.35 * var(--u));
   font-weight: 600;
-  font-size: 0.75rem;
+  font-size: calc(0.75 * var(--u));
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -302,12 +312,6 @@
   background: rgba(155, 89, 182, 0.85);
   border-color: rgba(155, 89, 182, 1);
   color: #ffffff;
-}
-
-@media (max-width: 768px) {
-  .card-title {
-    font-size: 0.95rem;
-  }
 }
 
 /* ---------- Right-click list menu ---------- */
