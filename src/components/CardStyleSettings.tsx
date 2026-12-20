@@ -220,7 +220,7 @@ function StatusRowEditor({ rowKey, label, allTabs, statusStyles, onInteract }: S
           disabled={!customized}
           title={customized ? `Reset ${label} to its default style` : `${label} already uses its default style`}
         >
-          <RotateCcw size={14} />
+          <RotateCcw size={18} />
         </button>
       </div>
     </div>

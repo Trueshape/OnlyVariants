@@ -177,7 +177,7 @@ function BadgeColorRow({ badgeKey, badgeColors, label: labelOverride, indented =
           disabled={!customized}
           title="Reset to default"
         >
-          <RotateCcw size={14} />
+          <RotateCcw size={18} />
         </button>
       </div>
     </div>
