@@ -157,6 +157,27 @@ describe('VariantCard', () => {
     expect(screen.getByText(label)).toBeInTheDocument();
   });
 
+  it.each([
+    [0, 'Unreleased · today'],
+    [1, 'Unreleased · in 1 day'],
+    [16, 'Unreleased · in 16 days'],
+  ])('counts down %i days to the release', (days, label) => {
+    const release = new Date();
+    release.setDate(release.getDate() + days);
+    const config = makeConfig({
+      styles: {
+        unreleased: {
+          ...DEFAULT_STYLE,
+          indicator: { style: 'bar', color: '#e74c3c', opacity: 0.75 },
+          releaseInfo: 'countdown',
+        },
+      },
+    });
+    const releaseDate = release.toISOString();
+    renderCard(makeVariant({ releaseStatus: 'unreleased', releaseDate }), { activeViewId: 'all' }, config);
+    expect(screen.getByText(label)).toBeInTheDocument();
+  });
+
   it('never shows the Unreleased indicator on the Upcoming page', () => {
     const config = makeConfig({
       styles: {

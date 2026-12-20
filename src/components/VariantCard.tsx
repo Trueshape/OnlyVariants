@@ -3,7 +3,7 @@ import { User, Palette, Sparkles, Package, Coins } from 'lucide-react';
 import type { Variant } from '../types/variant';
 import type { TabDef } from '../hooks/useTabs';
 import type { BadgeKey, UseBadgeColors } from '../hooks/useBadgeColors';
-import type { UseStatusStyles } from '../hooks/useStatusStyles';
+import type { StatusStyle, UseStatusStyles } from '../hooks/useStatusStyles';
 import { useCardConfig } from '../hooks/useCardConfig';
 import CardContextMenu, { type CardContextMenuItem } from './CardContextMenu';
 import { CARD_PLACEHOLDER } from '../utils/placeholder';
@@ -32,6 +32,26 @@ interface VariantCardProps {
   onFilterVaultQuality?: (quality: string) => void;
 }
 
+
+// What the Unreleased bar adds about the release day, if it is known: the date
+// (year only when it isn't the current one) or the calendar days still to go.
+function releaseSuffix(iso: string | undefined, info: StatusStyle['releaseInfo']) {
+  const date = new Date(iso || '');
+  if (isNaN(date.getTime())) return '';
+  const today = new Date();
+  if (info === 'countdown') {
+    // Rounded, so a 23 or 25 hour day (DST) still counts as one.
+    const days = Math.round((new Date(date).setHours(0, 0, 0, 0) - new Date(today).setHours(0, 0, 0, 0)) / 86_400_000);
+    if (days < 0) return '';
+    if (days === 0) return ' · today';
+    return ` · in ${days} ${days === 1 ? 'day' : 'days'}`;
+  }
+  return ` · ${date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: date.getFullYear() === today.getFullYear() ? undefined : 'numeric',
+  })}`;
+}
 
 // Reads the shared card config and hands the view only what it needs, so a
 // list change re-renders just the card whose membership changed instead of
@@ -88,17 +108,6 @@ const VariantCardView = memo(function VariantCardView({
   const isHiddenHere = (key: string) =>
     !!activeViewId && statusGet(key).hiddenOnTabs.includes(activeViewId);
 
-  // The bar also says when the card comes out, if known. The year is only
-  // spelled out when it isn't the current one.
-  const releaseDate = new Date(variant.releaseDate || '');
-  const releaseLabel = isNaN(releaseDate.getTime())
-    ? ''
-    : ` · ${releaseDate.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: releaseDate.getFullYear() === new Date().getFullYear() ? undefined : 'numeric',
-      })}`;
-
   // At most one indicator (ribbon or bar) shows at a time. List tabs are
   // checked first, in tab-bar order (the user's own drag-and-drop ordering
   // already expresses their priority), then "unreleased"; the first one
@@ -122,7 +131,7 @@ const VariantCardView = memo(function VariantCardView({
   // The corner ribbon is too short to fit a date.
   const indicatorText =
     activeIndicator?.key === 'unreleased' && activeIndicator.config.style === 'bar'
-      ? activeIndicator.label + releaseLabel
+      ? activeIndicator.label + releaseSuffix(variant.releaseDate, statusGet('unreleased').releaseInfo)
       : activeIndicator?.label;
 
   // Same one-at-a-time rule for the card border, but with owned/unowned as

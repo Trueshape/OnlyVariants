@@ -11,6 +11,9 @@ export interface StatusStyle {
   // active for the card - e.g. every card is "owned" while browsing the
   // Owned tab, so its border there is just noise.
   hiddenOnTabs: string[];
+  // Only used by "unreleased": what the bar says about the release day.
+  // Missing means 'date'.
+  releaseInfo?: 'date' | 'countdown';
 }
 
 const STORAGE_KEY = 'marvelSnapStatusStyles';
@@ -70,6 +73,7 @@ export function resolveStatusStyle(settings: Settings, key: string): StatusStyle
     indicator: stored.indicator ?? base.indicator,
     border: stored.border ?? base.border,
     hiddenOnTabs: stored.hiddenOnTabs ?? base.hiddenOnTabs,
+    releaseInfo: stored.releaseInfo,
   };
 }
 

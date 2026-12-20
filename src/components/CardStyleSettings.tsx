@@ -131,6 +131,17 @@ function StatusRowEditor({ rowKey, label, allTabs, statusStyles }: StatusRowEdit
           aria-label={`${label} indicator opacity`}
         />
         <span className="css-opacity-value">{Math.round(style.indicator.opacity * 100)}%</span>
+        {rowKey === 'unreleased' && style.indicator.style === 'bar' && (
+          <select
+            className="css-style-select"
+            value={style.releaseInfo ?? 'date'}
+            onChange={(e) => update({ releaseInfo: e.target.value as StatusStyle['releaseInfo'] })}
+            aria-label={`${label} release info`}
+          >
+            <option value="date">Release date</option>
+            <option value="countdown">Days left</option>
+          </select>
+        )}
       </div>
 
       <div className="css-cell css-hide-cell">
