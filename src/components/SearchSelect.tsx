@@ -1,4 +1,5 @@
-import { useId, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { usePressOutside } from '../hooks/usePressOutside';
 
 interface SearchSelectProps {
   value: string;
@@ -7,43 +8,56 @@ interface SearchSelectProps {
   onChange: (value: string) => void;
 }
 
-/** A dropdown you can type in to narrow the choices; 'all' means no choice. */
+/**
+ * A dropdown you can type in to narrow the choices; 'all' means no choice.
+ * The list is ten rows tall and scrolls.
+ */
 export default function SearchSelect({ value, allLabel, options, onChange }: SearchSelectProps) {
-  const id = useId();
-  // What's being typed; null while the box just shows the current choice.
-  const [draft, setDraft] = useState<string | null>(null);
+  // What's been typed; null while the list is closed.
+  const [query, setQuery] = useState<string | null>(null);
+  const ref = useRef<HTMLDivElement | null>(null);
+  const close = useCallback(() => setQuery(null), []);
+  usePressOutside(ref, close, query !== null);
+
+  const shown =
+    query === null ? [] : options.filter((o) => o.value.toLowerCase().includes(query.toLowerCase()));
+
+  const pick = (next: string) => {
+    onChange(next);
+    close();
+  };
 
   return (
-    <>
+    <div className="search-select" ref={ref}>
       <input
-        className="search-select"
         aria-label={allLabel}
-        list={id}
-        placeholder={value === 'all' ? allLabel : value}
-        value={draft ?? (value === 'all' ? '' : value)}
-        // Emptied on focus, or the browser would only offer the current choice.
-        onFocus={() => setDraft('')}
-        onBlur={() => setDraft(null)}
-        onChange={(e) => {
-          const text = e.target.value;
-          const match = options.find((o) => o.value.toLowerCase() === text.toLowerCase());
-          if (match) {
-            onChange(match.value);
-            setDraft(null);
-            e.target.blur();
-          } else setDraft(text);
+        placeholder={allLabel}
+        value={query ?? (value === 'all' ? '' : value)}
+        onFocus={() => setQuery('')}
+        onClick={() => query === null && setQuery('')}
+        onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' || e.key === 'Tab') close();
+          if (e.key === 'Enter' && shown.length) pick(shown[0].value);
         }}
       />
-      <datalist id={id}>
-        {options.map((o) => (
-          <option key={o.value} value={o.value} label={o.hint} />
-        ))}
-      </datalist>
-      {value !== 'all' && draft === null && (
-        <button type="button" className="search-select-clear" onClick={() => onChange('all')} aria-label={`Clear: ${allLabel}`}>
+      {value !== 'all' && query === null && (
+        <button type="button" className="search-select-clear" onClick={() => pick('all')} aria-label={`Clear: ${allLabel}`}>
           ×
         </button>
       )}
-    </>
+      {query !== null && (
+        <ul className="search-select-list">
+          {[{ value: 'all', hint: undefined }, ...shown].map((o) => (
+            <li key={o.value}>
+              <button type="button" tabIndex={-1} onClick={() => pick(o.value)}>
+                <span>{o.value === 'all' ? allLabel : o.value}</span>
+                <small>{o.hint}</small>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
