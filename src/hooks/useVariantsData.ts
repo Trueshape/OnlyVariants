@@ -20,6 +20,9 @@ interface CostDataFile {
   importedAt: string;
 }
 
+// A release further away than this is a placeholder (e.g. 2099), not a real date.
+const MAX_RELEASE_WAIT_MS = 365 * 24 * 60 * 60 * 1000;
+
 export interface UseVariantsData {
   allVariants: Variant[];
   ownedIds: Set<string>;
@@ -123,7 +126,11 @@ export function useVariantsData(): UseVariantsData {
         if (v.releaseDate && Date.parse(v.releaseDate) <= now) {
           return { ...v, releaseStatus: 'released' };
         }
-        if (!owned.has(v.id)) return v;
+        if (!owned.has(v.id)) {
+          return v.releaseDate && Date.parse(v.releaseDate) - now > MAX_RELEASE_WAIT_MS
+            ? { ...v, releaseStatus: 'unknown', releaseDate: undefined }
+            : v;
+        }
         const dateIsReal = v.releaseDate && new Date(v.releaseDate).getTime() <= now;
         return {
           ...v,
