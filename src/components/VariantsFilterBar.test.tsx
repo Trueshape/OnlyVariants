@@ -56,9 +56,9 @@ function baseProps() {
 describe('VariantsFilterBar', () => {
   it('shows what share of the filtered cards is owned, only when some are out', () => {
     const { container, rerender } = render(<VariantsFilterBar {...baseProps()} />);
-    expect(container.querySelector('.results-count')).toHaveTextContent('Owned: 1 of 3 (33%)');
+    expect(container.querySelector('.owned-share')).toHaveTextContent('You own 33% of these cards (1 of 3)');
     rerender(<VariantsFilterBar {...baseProps()} filteredOwnership={{ owned: 0, released: 0 }} />);
-    expect(container.querySelector('.results-count')).not.toHaveTextContent('Owned');
+    expect(container.querySelector('.owned-share')).not.toBeInTheDocument();
   });
 
   it('shows owned and total variants next to characters and artists, and adds choices', () => {
@@ -78,7 +78,7 @@ describe('VariantsFilterBar', () => {
   it('shows the filtered/total counts and no clear button when nothing is active', () => {
     const { container } = render(<VariantsFilterBar {...baseProps()} />);
     const counts = container.querySelector('.results-count');
-    expect(counts?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Showing: 12 of 20 · Owned: 1 of 3 (33%)');
+    expect(counts?.textContent?.replace(/\s+/g, ' ').trim()).toBe('Showing: 12 of 20');
     expect(screen.queryByTitle('Clear all filters')).not.toBeInTheDocument();
   });
 

@@ -414,3 +414,15 @@
   left: auto;
   right: 0;
 }
+
+/* Owned share of what the filters show, under the search box; same type as
+   the "Showing" line. */
+.owned-share {
+  margin-right: auto;
+  font-size: 0.85rem;
+  color: #9aa0ab;
+}
+
+.owned-share strong {
+  color: #f2f3f5;
+}

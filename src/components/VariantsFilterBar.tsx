@@ -188,6 +188,12 @@ export default function VariantsFilterBar({
 
         <div className="rarity-filter-row-inline">
           <div className="rarity-row-content">
+            {filteredOwnership.released > 0 && (
+              <div className="owned-share">
+                You own <strong>{Math.round((filteredOwnership.owned / filteredOwnership.released) * 100)}%</strong> of
+                these cards ({filteredOwnership.owned} of {filteredOwnership.released})
+              </div>
+            )}
             <div className="results-count results-count-full">
               {hasActiveFilters && (
                 <button className="clear-filters" onClick={onClearFilters} title="Clear all filters">
@@ -196,12 +202,6 @@ export default function VariantsFilterBar({
                 </button>
               )}
               Showing: <strong>{filteredCount}</strong> of {activeTabTotal}
-              {filteredOwnership.released > 0 && (
-                <span>
-                  {' · '}Owned: {filteredOwnership.owned} of {filteredOwnership.released} (
-                  <strong>{Math.round((filteredOwnership.owned / filteredOwnership.released) * 100)}%</strong>)
-                </span>
-              )}
             </div>
             <CardScaleControl cardColumns={cardColumns} />
           </div>
