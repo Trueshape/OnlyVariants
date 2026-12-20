@@ -272,8 +272,8 @@ export default function VariantsList({
   ]);
 
   const filteredOwnership = useMemo(() => {
-    // Owned and Unowned would always read 100% and 0%: no share there.
-    const counted = isOwnedTab || activeTab.id === 'unowned' ? [] : filteredVariants;
+    // Owned would always read 100%, Unowned and Wishlist 0%: no share there.
+    const counted = isOwnedTab || activeTab.id === 'unowned' || activeTab.id === 'wishlist' ? [] : filteredVariants;
     const released = counted.filter((v) => v.releaseStatus === 'released');
     return { owned: released.filter((v) => ownedIds.has(v.id)).length, released: released.length };
   }, [filteredVariants, ownedIds, isOwnedTab, activeTab.id]);
