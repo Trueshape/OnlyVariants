@@ -1,0 +1,68 @@
+/* Every size follows the page width, so half and full screen look the same. */
+.summary {
+  container-type: inline-size;
+  width: 80%;
+  margin: 0 auto;
+  padding: 1rem 0 3rem;
+}
+
+.summary h2 {
+  font-size: 2cqw;
+  margin: 2.5cqw 0 1.2cqw;
+  color: #f2f3f5;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2cqw;
+}
+
+.summary-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 1cqw;
+  padding: 1.4cqw 1.8cqw;
+  background: #161920;
+  border: 1px solid #23262e;
+  border-radius: 1cqw;
+  color: #f2f3f5;
+  text-decoration: none;
+}
+
+.summary-card:hover {
+  border-color: #5b7cfa;
+}
+
+.summary-label {
+  font-size: 1.7cqw;
+  font-weight: 700;
+}
+
+.summary-count {
+  grid-row: 2;
+  font-size: 1.4cqw;
+  color: #7d8493;
+}
+
+.summary-percent {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 3cqw;
+}
+
+.summary-track {
+  grid-column: 1 / -1;
+  height: 0.6cqw;
+  margin-top: 0.8cqw;
+  background: #23262e;
+  border-radius: 1cqw;
+  overflow: hidden;
+}
+
+.summary-track span {
+  display: block;
+  height: 100%;
+  background: #5b7cfa;
+}

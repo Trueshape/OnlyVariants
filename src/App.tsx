@@ -4,6 +4,7 @@ import Navigation from './components/Navigation';
 import VariantsList from './components/VariantsList';
 import UnreleasedCards from './components/UnreleasedCards';
 import SettingsPage from './components/SettingsPage';
+import SummaryPage, { type SummaryFilters } from './components/SummaryPage';
 import { useTabs } from './hooks/useTabs';
 import { useListStore } from './hooks/useListStore';
 import { useStatusStyles } from './hooks/useStatusStyles';
@@ -44,6 +45,21 @@ function App() {
     },
     [tabs, listStore]
   );
+
+  // A Summary bar opens the Unowned tab filtered to its group. The list reads
+  // these filters from storage when it mounts.
+  const showMissing = useCallback((filters: SummaryFilters) => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('marvelSnapListView') || '{}');
+      localStorage.setItem(
+        'marvelSnapListView',
+        JSON.stringify({ sortBy: saved.sortBy, activeTabId: 'unowned', ...filters })
+      );
+    } catch {
+      // ignore storage failures: the tab still opens
+    }
+    setActiveTabId('unowned');
+  }, []);
 
   const wishlistKey = useMemo(
     () => tabs.tabs.find((t) => t.kind === 'wishlist')?.listKey,
@@ -163,6 +179,12 @@ function App() {
               <Route
                 path="/unreleased"
                 element={<UnreleasedCards allVariants={allVariants} ownedIds={ownedIds} />}
+              />
+              <Route
+                path="/summary"
+                element={
+                  <SummaryPage allVariants={allVariants} ownedIds={ownedIds} onShowMissing={showMissing} />
+                }
               />
               <Route
                 path="/settings"
