@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Eraser } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import type { Variant } from '../types/variant';
 import type { TabDef } from '../hooks/useTabs';
 import type { IndicatorStyle, StatusStyle, UseStatusStyles } from '../hooks/useStatusStyles';
@@ -220,7 +220,7 @@ function StatusRowEditor({ rowKey, label, allTabs, statusStyles, onInteract }: S
           disabled={!customized}
           title={customized ? `Reset ${label} to its default style` : `${label} already uses its default style`}
         >
-          <Eraser size={16} />
+          <RotateCcw size={14} />
         </button>
       </div>
     </div>
