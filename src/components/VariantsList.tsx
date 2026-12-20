@@ -86,6 +86,19 @@ export default function VariantsList({
     [allVariants]
   );
 
+  const characterCounts = useMemo(() => {
+    const counts = new Map<string, { owned: number; total: number }>();
+    for (const v of allVariants) {
+      // Cards that aren't out yet can't be owned, so they don't count.
+      if (v.releaseStatus !== 'released') continue;
+      const count = counts.get(v.cardName) ?? { owned: 0, total: 0 };
+      count.total += 1;
+      if (ownedIds.has(v.id)) count.owned += 1;
+      counts.set(v.cardName, count);
+    }
+    return counts;
+  }, [allVariants, ownedIds]);
+
   const artistOptions = useMemo(() => {
     const names = new Set<string>();
     allVariants.forEach((v) => {
@@ -301,6 +314,7 @@ export default function VariantsList({
         characterFilter={characterFilter}
         onCharacterFilterChange={view.setCharacterFilter}
         characterOptions={characterOptions}
+        characterCounts={characterCounts}
         artistFilter={artistFilter}
         onArtistFilterChange={view.setArtistFilter}
         artistOptions={artistOptions}

@@ -14,6 +14,8 @@ interface VariantsFilterBarProps {
   characterFilter: string;
   onCharacterFilterChange: (v: string) => void;
   characterOptions: string[];
+  /** Owned and total variants of each character. */
+  characterCounts: Map<string, { owned: number; total: number }>;
   artistFilter: string;
   onArtistFilterChange: (v: string) => void;
   artistOptions: string[];
@@ -44,6 +46,7 @@ export default function VariantsFilterBar({
   characterFilter,
   onCharacterFilterChange,
   characterOptions,
+  characterCounts,
   artistFilter,
   onArtistFilterChange,
   artistOptions,
@@ -102,7 +105,7 @@ export default function VariantsFilterBar({
               <option value="all">All characters</option>
               {characterOptions.map((name) => (
                 <option key={name} value={name}>
-                  {name}
+                  {name} ({characterCounts.get(name)?.owned ?? 0}/{characterCounts.get(name)?.total ?? 0})
                 </option>
               ))}
             </select>

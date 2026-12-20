@@ -27,6 +27,7 @@ function baseProps() {
     characterFilter: 'all',
     onCharacterFilterChange: vi.fn(),
     characterOptions: ['Iron Man', 'Spider-Man'],
+    characterCounts: new Map([['Iron Man', { owned: 2, total: 5 }]]),
     artistFilter: 'all',
     onArtistFilterChange: vi.fn(),
     artistOptions: ['Dan Hipp'],
@@ -58,6 +59,12 @@ function baseProps() {
 }
 
 describe('VariantsFilterBar', () => {
+  it('shows owned and total variants next to each character', () => {
+    render(<VariantsFilterBar {...baseProps()} />);
+    const labels = [...selectFor('Character').options].map((o) => o.textContent);
+    expect(labels).toEqual(['All characters', 'Iron Man (2/5)', 'Spider-Man (0/0)']);
+  });
+
   it('shows the filtered/total counts and no clear button when nothing is active', () => {
     const { container } = render(<VariantsFilterBar {...baseProps()} />);
     const counts = container.querySelector('.results-count');
