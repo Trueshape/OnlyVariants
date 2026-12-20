@@ -218,9 +218,10 @@ function StatusRowEditor({ rowKey, label, allTabs, statusStyles, onInteract }: S
           className="css-reset-btn"
           onClick={() => statusStyles.reset(rowKey)}
           disabled={!customized}
-          title="Reset to default"
+          title={customized ? `Reset ${label} to its default style` : `${label} already uses its default style`}
         >
           <RotateCcw size={14} />
+          Reset
         </button>
       </div>
     </div>
