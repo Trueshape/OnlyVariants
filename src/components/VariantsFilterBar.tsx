@@ -4,7 +4,7 @@ import type { SortOption } from '../hooks/useListView';
 import { VAULT_QUALITIES, type UseBadgeColors } from '../hooks/useBadgeColors';
 import { badgeStyle } from '../utils/color';
 import { VAULT_SOURCE_LABEL } from '../utils/vaultFilter';
-import type { Facet, FacetOption } from '../utils/listFilters';
+import type { Facet, FacetOption, ReleaseFilter } from '../utils/listFilters';
 import CardScaleControl from './CardScaleControl';
 import MultiSelect from './MultiSelect';
 
@@ -13,6 +13,8 @@ const RARITY_TIERS = ['Rare', 'SuperRare', 'Ultimate', 'Spotlight', 'Unknown'];
 interface VariantsFilterBarProps {
   /** Entries of each menu, with their numbers for the current filters. */
   options: Record<Facet, FacetOption[]>;
+  releaseFilter: ReleaseFilter;
+  onReleaseFilterChange: (v: ReleaseFilter) => void;
   searchQuery: string;
   onSearchQueryChange: (v: string) => void;
   characterFilter: string[];
@@ -42,6 +44,8 @@ interface VariantsFilterBarProps {
 
 export default function VariantsFilterBar({
   options,
+  releaseFilter,
+  onReleaseFilterChange,
   searchQuery,
   onSearchQueryChange,
   characterFilter,
@@ -175,6 +179,19 @@ export default function VariantsFilterBar({
 
         <div className="rarity-filter-row-inline">
           <div className="rarity-row-content">
+            <div className="rarity-chips" role="group" aria-label="Release status">
+              {(['all', 'released', 'unreleased'] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`rarity-chip release-chip ${releaseFilter === value ? 'active' : ''}`}
+                  aria-pressed={releaseFilter === value}
+                  onClick={() => onReleaseFilterChange(value)}
+                >
+                  {value[0].toUpperCase() + value.slice(1)}
+                </button>
+              ))}
+            </div>
             {filteredOwnership.released > 0 && (
               <div className="owned-share">
                 You own <strong>{Math.round((filteredOwnership.owned / filteredOwnership.released) * 100)}%</strong> of

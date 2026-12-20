@@ -426,3 +426,7 @@
 .owned-share strong {
   color: #f2f3f5;
 }
+
+.release-chip {
+  padding: 0.25rem 0.7rem;
+}

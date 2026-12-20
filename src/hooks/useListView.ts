@@ -1,3 +1,4 @@
+import type { ReleaseFilter } from '../utils/listFilters';
 import { useEffect, useState } from 'react';
 import type { SummaryFilters } from '../utils/summaryFilters';
 
@@ -28,6 +29,7 @@ interface SavedView {
   vaultQualityFilter?: string;
   sortBy?: SortOption;
   customFilter?: SummaryFilters['customFilter'];
+  releaseFilter?: ReleaseFilter;
 }
 
 // A stored choice as a list. Older versions and Summary bars write one name,
@@ -60,6 +62,8 @@ export interface UseListView {
   setVaultQualityFilter: (v: string) => void;
   sortBy: SortOption;
   setSortBy: (v: SortOption) => void;
+  releaseFilter: ReleaseFilter;
+  setReleaseFilter: (v: ReleaseFilter) => void;
   /** A named filter opened from the Summary page. */
   customFilter: SummaryFilters['customFilter'];
   clearCustomFilter: () => void;
@@ -83,6 +87,7 @@ export function useListView(activeTabId: string): UseListView {
   const [rarityFilter, setRarityFilter] = useState(() => chosen(saved.rarityFilter));
   const [vaultQualityFilter, setVaultQualityFilter] = useState(saved.vaultQualityFilter ?? 'all');
   const [customFilter, setCustomFilter] = useState(saved.customFilter);
+  const [releaseFilter, setReleaseFilter] = useState<ReleaseFilter>(saved.releaseFilter ?? 'all');
   const [sortByRaw, setSortBy] = useState<SortOption>(saved.sortBy ?? 'name-asc');
   // Whether this session has already defaulted the Owned tab's sort once.
   // Plain state (not a ref) so the adjustment below stays a pure part of
@@ -130,6 +135,7 @@ export function useListView(activeTabId: string): UseListView {
       vaultQualityFilter,
       sortBy: sortByRaw,
       customFilter,
+      releaseFilter,
     };
     try {
       localStorage.setItem(VIEW_KEY, JSON.stringify(view));
@@ -147,6 +153,7 @@ export function useListView(activeTabId: string): UseListView {
     vaultQualityFilter,
     sortByRaw,
     customFilter,
+    releaseFilter,
   ]);
 
   const hasActiveFilters =
@@ -157,7 +164,8 @@ export function useListView(activeTabId: string): UseListView {
     rarityFilter.length > 0 ||
     vaultQualityFilter !== 'all' ||
     !!searchQuery ||
-    !!customFilter;
+    !!customFilter ||
+    releaseFilter !== 'all';
 
   const clearFilters = () => {
     setSearchQuery('');
@@ -168,6 +176,7 @@ export function useListView(activeTabId: string): UseListView {
     setRarityFilter([]);
     setVaultQualityFilter('all');
     setCustomFilter(undefined);
+    setReleaseFilter('all');
   };
 
   return {
@@ -187,6 +196,8 @@ export function useListView(activeTabId: string): UseListView {
     setVaultQualityFilter,
     sortBy,
     setSortBy,
+    releaseFilter,
+    setReleaseFilter,
     customFilter,
     clearCustomFilter: () => setCustomFilter(undefined),
     hasActiveFilters,

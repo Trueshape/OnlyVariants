@@ -22,6 +22,7 @@ const filters = (over: Partial<ListFilters> = {}): ListFilters => ({
   source: [],
   rarity: [],
   vaultQuality: 'all',
+  release: 'all',
   inList: () => false,
   ...over,
 });
@@ -34,6 +35,13 @@ describe('facetOptions', () => {
       { value: 'Lee', hint: '0/1' },
     ]);
     expect(facetOptions(cards, f, 'character', new Set(['a'])).map((o) => o.value)).toEqual(['Aero', 'Ajax']);
+  });
+
+  it('counts only the chosen release status', () => {
+    const soon: Variant = { ...card('d', 'Aero', 'Kim', 'Promo'), releaseStatus: 'unknown' };
+    expect(facetOptions([...cards, soon], filters({ release: 'unreleased' }), 'artist')).toEqual([
+      { value: 'Kim', hint: '1' },
+    ]);
   });
 
   it('drops values with no card left, keeps chosen ones and can show a plain count', () => {

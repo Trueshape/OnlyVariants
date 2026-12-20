@@ -60,6 +60,7 @@ export default function VariantsList({
     setSourceFilter,
     setVaultQualityFilter,
     customFilter,
+    releaseFilter,
   } = view;
   const activeTab: TabDef = tabs.tabs.find((t) => t.id === activeTabId) ?? tabs.tabs[0];
 
@@ -110,9 +111,10 @@ export default function VariantsList({
       rarity: rarityFilter,
       vaultQuality: vaultQualityFilter,
       custom: customFilter,
+      release: releaseFilter,
       inList: (key, id) => listStore.list(key).has(id),
     }),
-    [searchQuery, characterFilter, artistFilter, themeFilter, sourceFilter, rarityFilter, vaultQualityFilter, customFilter, listStore]
+    [searchQuery, characterFilter, artistFilter, themeFilter, sourceFilter, rarityFilter, vaultQualityFilter, releaseFilter, customFilter, listStore]
   );
 
   // In these tabs every card is owned, or none is: one number says it all.
@@ -267,6 +269,8 @@ export default function VariantsList({
         sortBy={sortBy}
         onSortByChange={view.setSortBy}
         isOwnedTab={isOwnedTab}
+        releaseFilter={releaseFilter}
+        onReleaseFilterChange={view.setReleaseFilter}
         hasActiveFilters={view.hasActiveFilters}
         onClearFilters={view.clearFilters}
         filteredCount={filteredVariants.length}

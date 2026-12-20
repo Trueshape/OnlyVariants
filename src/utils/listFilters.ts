@@ -13,9 +13,12 @@ export interface ListFilters {
   source: string[];
   rarity: string[];
   vaultQuality: string;
+  release: ReleaseFilter;
   custom?: Pick<CustomFilter, 'filters'>;
   inList: (listKey: string, id: string) => boolean;
 }
+
+export type ReleaseFilter = 'all' | 'released' | 'unreleased';
 
 export interface FacetOption {
   value: string;
@@ -40,6 +43,8 @@ export function applyListFilters(cards: Variant[], f: ListFilters, skip?: Facet)
   const q = f.search.toLowerCase();
   return cards.filter(
     (v) =>
+      // 'Unreleased' covers the unknown dates too, like the Unreleased tab.
+      (f.release === 'all' || (v.releaseStatus === 'released') === (f.release === 'released')) &&
       facets.every((k) => VALUES[k](v).some((x) => f[k].includes(x))) &&
       (!sources.length || VALUES.source(v).some((x) => sources.includes(x))) &&
       // The quality narrows only the Vault cards, not those of the other chosen sources.
