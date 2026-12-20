@@ -117,12 +117,13 @@
 
 .card-hero-ribbon {
   position: absolute;
-  /* Centered on the corner diagonal, close enough to leave the cost clear. */
-  top: 6cqw;
-  left: -16.6cqw;
+  /* Centered on the corner diagonal and scaled from the corner by the
+     "Ribbon size" setting. */
+  top: calc(8.4cqw * var(--ribbon-size, 1));
+  left: calc(-23.2cqw * var(--ribbon-size, 1));
   z-index: 2;
-  width: 50cqw;
-  height: 4.8cqw;
+  width: calc(70cqw * var(--ribbon-size, 1));
+  height: calc(6.7cqw * var(--ribbon-size, 1));
   transform: rotate(-45deg);
   transform-origin: center;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
@@ -133,7 +134,7 @@
 }
 
 .card-hero-ribbon span {
-  font-size: 3.2cqw;
+  font-size: calc(4.5cqw * var(--ribbon-size, 1));
   line-height: 1;
   font-weight: 800;
   text-transform: uppercase;

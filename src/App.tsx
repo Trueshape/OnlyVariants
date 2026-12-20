@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, useEffect } from 'react';
+import { useCallback, useMemo, useState, useEffect, type CSSProperties } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navigation from './components/Navigation';
 import VariantsList from './components/VariantsList';
@@ -103,6 +103,7 @@ function App() {
     <Router>
       <div
         className={`app ${hideCardDetails ? 'hide-card-details' : ''} ${cardFrame.background ? 'card-bg' : ''} ${cardFrame.border ? 'card-border' : ''}`}
+        style={{ '--ribbon-size': cardFrame.ribbonSize } as CSSProperties}
       >
         <Navigation
           stats={

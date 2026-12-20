@@ -2,18 +2,28 @@ import { useEffect, useState } from 'react';
 
 const KEY = 'marvelSnapCardFrame';
 
-/** The optional panel and grey outline of every card, both off by default. */
+/** Looks shared by every card: the optional panel and grey outline (both off
+    by default) and the size of the corner ribbon (1 = default). */
 export interface CardFrame {
   background: boolean;
   border: boolean;
+  ribbonSize: number;
 }
+
+export const RIBBON_SIZE_MIN = 0.7;
+export const RIBBON_SIZE_MAX = 2;
 
 function load(): CardFrame {
   try {
     const stored = JSON.parse(localStorage.getItem(KEY) || '{}') as Partial<CardFrame> | null;
-    return { background: stored?.background === true, border: stored?.border === true };
+    const size = Number(stored?.ribbonSize) || 1;
+    return {
+      background: stored?.background === true,
+      border: stored?.border === true,
+      ribbonSize: Math.min(RIBBON_SIZE_MAX, Math.max(RIBBON_SIZE_MIN, size)),
+    };
   } catch {
-    return { background: false, border: false };
+    return { background: false, border: false, ribbonSize: 1 };
   }
 }
 

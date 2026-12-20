@@ -3,7 +3,7 @@ import { RotateCcw } from 'lucide-react';
 import type { Variant } from '../types/variant';
 import type { TabDef } from '../hooks/useTabs';
 import type { IndicatorStyle, StatusStyle, UseStatusStyles } from '../hooks/useStatusStyles';
-import type { CardFrame } from '../hooks/useCardFrame';
+import { RIBBON_SIZE_MAX, RIBBON_SIZE_MIN, type CardFrame } from '../hooks/useCardFrame';
 import CardStylePreview from './CardStylePreview';
 import '../styles/CardStyleSettings.css';
 
@@ -59,6 +59,19 @@ export default function CardStyleSettings({
             onChange={(e) => onCardFrameChange({ ...cardFrame, border: e.target.checked })}
           />
           Card border
+        </label>
+        <label className="css-checkbox">
+          Ribbon size
+          <input
+            type="range"
+            className="css-opacity-slider"
+            min={RIBBON_SIZE_MIN}
+            max={RIBBON_SIZE_MAX}
+            step={0.05}
+            value={cardFrame.ribbonSize}
+            onChange={(e) => onCardFrameChange({ ...cardFrame, ribbonSize: Number(e.target.value) })}
+          />
+          <span className="css-opacity-value">{Math.round(cardFrame.ribbonSize * 100)}%</span>
         </label>
       </div>
 
