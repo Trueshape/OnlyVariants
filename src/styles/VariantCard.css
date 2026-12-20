@@ -52,6 +52,9 @@
 
 .card-hero {
   position: relative;
+  /* Keeps a status bar placed behind the art in front of the hero's own
+     background. */
+  isolation: isolate;
   width: 100%;
   /* The source art (460x497) has a transparent border baked in - roughly
      46px top / 16px bottom / 62px each side. Fallback: approximate the
@@ -99,7 +102,7 @@
   left: 0;
   right: 0;
   height: 6%;
-  z-index: 2;
+  z-index: var(--bar-layer, 2);
   display: flex;
   align-items: center;
   justify-content: center;

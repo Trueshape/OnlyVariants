@@ -109,6 +109,8 @@ function App() {
             '--bar-width': cardFrame.barWidth,
             '--bar-text-size': cardFrame.barTextSize,
             '--bar-offset': cardFrame.barOffset,
+            // Once moved down, the bar goes behind the card art.
+            '--bar-layer': cardFrame.barOffset > 0 ? -1 : 2,
           } as CSSProperties
         }
       >
