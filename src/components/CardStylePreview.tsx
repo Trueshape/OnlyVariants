@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { CardConfigProvider } from '../contexts/CardConfigContext';
 import { useCardConfig } from '../hooks/useCardConfig';
 import { DEFAULT_STYLE } from '../hooks/useStatusStyles';
@@ -13,10 +13,22 @@ interface CardStylePreviewProps {
   onStatusChange: (key: string) => void;
 }
 
+// Width of one card in the card grid right now (see VariantsList.css).
+function gridCardWidth() {
+  const root = document.documentElement;
+  const cols = Number(root.dataset.cardCols) || 4;
+  const gap = document.querySelector('.app.hide-card-details') ? 12 : 24;
+  return (Math.min(root.clientWidth, 2100) - 40 - gap * (cols - 1)) / cols;
+}
+
 // A real VariantCard, given a config in which the sample card has exactly one
 // status, so what shows here is what that row does on the actual pages.
 export default function CardStylePreview({ allVariants, statuses, statusKey, onStatusChange }: CardStylePreviewProps) {
   const config = useCardConfig();
+  // The ribbon and text have fixed pixel sizes, so the sample is laid out at
+  // the grid's card width and zoomed as a whole to keep the same proportions.
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState<{ width: number; zoom: number }>();
 
   const variant = useMemo(() => {
     const sample =
@@ -43,6 +55,24 @@ export default function CardStylePreview({ allVariants, statuses, statusKey, onS
     [config, statusKey]
   );
 
+  const hasVariant = !!variant;
+  useLayoutEffect(() => {
+    const fit = () => {
+      const available = boxRef.current?.clientWidth ?? 0;
+      const width = gridCardWidth();
+      setSize(available > 0 && width > 0 ? { width, zoom: available / width } : undefined);
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    // Cards per row is updated after the resize event, so watch it too.
+    const columns = new MutationObserver(fit);
+    columns.observe(document.documentElement, { attributeFilter: ['data-card-cols'] });
+    return () => {
+      window.removeEventListener('resize', fit);
+      columns.disconnect();
+    };
+  }, [hasVariant]);
+
   if (!variant) return null;
 
   return (
@@ -57,10 +87,12 @@ export default function CardStylePreview({ allVariants, statuses, statusKey, onS
           ))}
         </select>
       </label>
-      <div className="css-live-preview-card">
-        <CardConfigProvider value={previewConfig}>
-          <VariantCard variant={variant} isOwned={statusKey === 'owned'} />
-        </CardConfigProvider>
+      <div className="css-live-preview-card" ref={boxRef}>
+        <div style={size}>
+          <CardConfigProvider value={previewConfig}>
+            <VariantCard variant={variant} isOwned={statusKey === 'owned'} />
+          </CardConfigProvider>
+        </div>
       </div>
     </aside>
   );
