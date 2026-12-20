@@ -9,6 +9,7 @@ import { useListStore } from './hooks/useListStore';
 import { useStatusStyles } from './hooks/useStatusStyles';
 import { useBadgeColors } from './hooks/useBadgeColors';
 import { useCardColumns } from './hooks/useCardColumns';
+import { useCardFrame } from './hooks/useCardFrame';
 import { useVariantsData } from './hooks/useVariantsData';
 import { CardConfigProvider } from './contexts/CardConfigContext';
 import { getVariantPrice } from './utils/tierPrices';
@@ -22,6 +23,7 @@ function App() {
   const listStore = useListStore(tabs.listKeys);
   const statusStyles = useStatusStyles();
   const badgeColors = useBadgeColors();
+  const [cardFrame, setCardFrame] = useCardFrame();
   // Lifted out of VariantsList so the nav logo ("VARIANTS" -> Wishlist) can
   // set it directly, regardless of which route is currently mounted.
   const [activeTabId, setActiveTabId] = useState<string>(() => {
@@ -99,7 +101,9 @@ function App() {
 
   return (
     <Router>
-      <div className={`app ${hideCardDetails ? 'hide-card-details' : ''}`}>
+      <div
+        className={`app ${hideCardDetails ? 'hide-card-details' : ''} ${cardFrame.background ? 'card-bg' : ''} ${cardFrame.border ? 'card-border' : ''}`}
+      >
         <Navigation
           stats={
             loading || loadError
@@ -156,6 +160,8 @@ function App() {
                     listTabs={listTabs}
                     statusStyles={statusStyles}
                     badgeColors={badgeColors}
+                    cardFrame={cardFrame}
+                    onCardFrameChange={setCardFrame}
                   />
                 }
               />

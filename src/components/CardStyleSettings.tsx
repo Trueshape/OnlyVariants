@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { RotateCcw } from 'lucide-react';
 import type { TabDef } from '../hooks/useTabs';
 import type { IndicatorStyle, StatusStyle, UseStatusStyles } from '../hooks/useStatusStyles';
+import type { CardFrame } from '../hooks/useCardFrame';
 import { hexToRgba } from '../utils/color';
 import '../styles/CardStyleSettings.css';
 
@@ -10,9 +11,17 @@ interface CardStyleSettingsProps {
   allTabs: TabDef[];
   listTabs: TabDef[];
   statusStyles: UseStatusStyles;
+  cardFrame: CardFrame;
+  onCardFrameChange: (frame: CardFrame) => void;
 }
 
-export default function CardStyleSettings({ allTabs, listTabs, statusStyles }: CardStyleSettingsProps) {
+export default function CardStyleSettings({
+  allTabs,
+  listTabs,
+  statusStyles,
+  cardFrame,
+  onCardFrameChange,
+}: CardStyleSettingsProps) {
   const rows = useMemo(
     () => [
       { key: 'owned', label: 'Owned' },
@@ -27,6 +36,25 @@ export default function CardStyleSettings({ allTabs, listTabs, statusStyles }: C
     <div className="card-style-settings">
       <div className="css-header">
         <h2>Card styles</h2>
+      </div>
+
+      <div className="css-frame-options">
+        <label className="css-checkbox">
+          <input
+            type="checkbox"
+            checked={cardFrame.background}
+            onChange={(e) => onCardFrameChange({ ...cardFrame, background: e.target.checked })}
+          />
+          Card background
+        </label>
+        <label className="css-checkbox">
+          <input
+            type="checkbox"
+            checked={cardFrame.border}
+            onChange={(e) => onCardFrameChange({ ...cardFrame, border: e.target.checked })}
+          />
+          Card border
+        </label>
       </div>
 
       <div className="css-table">

@@ -3,6 +3,7 @@ import { Download, Upload } from 'lucide-react';
 import type { TabDef } from '../hooks/useTabs';
 import type { UseStatusStyles } from '../hooks/useStatusStyles';
 import type { UseBadgeColors } from '../hooks/useBadgeColors';
+import type { CardFrame } from '../hooks/useCardFrame';
 import { exportLists, importLists } from '../utils/listBackup';
 import CardStyleSettings from './CardStyleSettings';
 import BadgeColorSettings from './BadgeColorSettings';
@@ -13,9 +14,18 @@ interface SettingsPageProps {
   listTabs: TabDef[];
   statusStyles: UseStatusStyles;
   badgeColors: UseBadgeColors;
+  cardFrame: CardFrame;
+  onCardFrameChange: (frame: CardFrame) => void;
 }
 
-export default function SettingsPage({ allTabs, listTabs, statusStyles, badgeColors }: SettingsPageProps) {
+export default function SettingsPage({
+  allTabs,
+  listTabs,
+  statusStyles,
+  badgeColors,
+  cardFrame,
+  onCardFrameChange,
+}: SettingsPageProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const onPickFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -61,7 +71,13 @@ export default function SettingsPage({ allTabs, listTabs, statusStyles, badgeCol
       </section>
 
       <section className="settings-section">
-        <CardStyleSettings allTabs={allTabs} listTabs={listTabs} statusStyles={statusStyles} />
+        <CardStyleSettings
+          allTabs={allTabs}
+          listTabs={listTabs}
+          statusStyles={statusStyles}
+          cardFrame={cardFrame}
+          onCardFrameChange={onCardFrameChange}
+        />
       </section>
 
       <section className="settings-section">

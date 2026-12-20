@@ -4,6 +4,12 @@
   color: #f2f3f5;
 }
 
+.css-frame-options {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+}
+
 .css-table {
   background: #161920;
   border: 1px solid #23262e;

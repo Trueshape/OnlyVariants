@@ -14,6 +14,7 @@ const FIXED_KEYS = [
   'marvelSnapUnreleasedWishlistOnly',
   'marvelSnapStatusStyles',
   'marvelSnapBadgeColors',
+  'marvelSnapCardFrame',
 ];
 
 const isBackupKey = (k: string) => FIXED_KEYS.includes(k) || k.startsWith('marvelSnapList:');
