@@ -150,7 +150,7 @@ export default function UnreleasedCards({ allVariants, ownedIds }: UnreleasedCar
                           key={variant.id}
                           variant={variant}
                           isOwned={ownedIds.has(variant.id)}
-                          activeViewId="unreleased"
+                          activeViewId="upcoming"
                           onZoom={() =>
                             setLightbox({
                               variants: unreleasedVariants,

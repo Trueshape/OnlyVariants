@@ -17,7 +17,7 @@ interface VariantCardProps {
   // Click the card image to open the full-size lightbox.
   onZoom?: (variant: Variant) => void;
   // Id of the tab currently being viewed (or a stand-in id for a page with
-  // no tab, e.g. the Unreleased timeline). A status whose hiddenOnTabs
+  // no tab, e.g. the Upcoming page). A status whose hiddenOnTabs
   // (Card styles settings) includes this id shows neither its border nor
   // its indicator here - e.g. "Owned" is hidden by default while viewing
   // the Owned tab, since every card there already matches it.
@@ -119,11 +119,11 @@ const VariantCardView = memo(function VariantCardView({
   // list can still show.
   const indicatorCandidates = [
     ...listTabs.map((tab) => ({ key: tab.id, label: tab.name, active: inList(tab) && !isHiddenHere(tab.id) })),
-    // Never on the Upcoming page itself: every card there is unreleased.
+    // Never on the Upcoming page: its cards are already grouped by release day.
     {
       key: 'unreleased',
       label: 'Unreleased',
-      active: isUnreleased && activeViewId !== 'unreleased' && !isHiddenHere('unreleased'),
+      active: isUnreleased && activeViewId !== 'upcoming' && !isHiddenHere('unreleased'),
     },
   ];
   const activeIndicator = indicatorCandidates

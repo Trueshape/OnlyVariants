@@ -122,6 +122,20 @@ describe('VariantCard', () => {
     expect(card.style.borderColor).toBe('rgb(47, 107, 76)');
   });
 
+  it('shows the Unreleased indicator on the Unreleased tab unless hidden there', () => {
+    const bar = { ...DEFAULT_STYLE, indicator: { style: 'bar' as const, color: '#e74c3c', opacity: 1 } };
+    const variant = makeVariant({ releaseStatus: 'unreleased', releaseDate: '2999-01-05T12:00:00Z' });
+    const barOn = (activeViewId: string, hiddenOnTabs: string[] = []) => {
+      const config = makeConfig({ styles: { unreleased: { ...bar, hiddenOnTabs } } });
+      const { container, unmount } = renderCard(variant, { activeViewId }, config);
+      const text = container.querySelector('.card-hero-status-bar')?.textContent;
+      unmount();
+      return text;
+    };
+    expect(barOn('unreleased')).toBe('Unreleased · Jan 5, 2999');
+    expect(barOn('unreleased', ['unreleased'])).toBeUndefined();
+  });
+
   it('applies the Unreleased border, over the Unowned one', () => {
     const config = makeConfig({
       styles: {
@@ -197,7 +211,7 @@ describe('VariantCard', () => {
         unreleased: { ...DEFAULT_STYLE, indicator: { style: 'bar', color: '#e74c3c', opacity: 0.75 } },
       },
     });
-    renderCard(makeVariant({ releaseStatus: 'unreleased' }), { activeViewId: 'unreleased' }, config);
+    renderCard(makeVariant({ releaseStatus: 'unreleased' }), { activeViewId: 'upcoming' }, config);
     expect(screen.queryByText('Unreleased')).not.toBeInTheDocument();
   });
 
