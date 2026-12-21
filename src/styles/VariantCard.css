@@ -282,6 +282,27 @@
   justify-content: flex-end;
   gap: calc(0.3 * var(--u));
   max-width: 65%;
+  min-width: 0;
+}
+
+.info-value-more {
+  flex-shrink: 0;
+  cursor: default;
+}
+
+/* Same look as the filter menus. */
+.artist-tip {
+  position: fixed;
+  z-index: 80;
+  padding: 0.4rem 0.7rem;
+  background: #161920;
+  border: 1px solid #23262e;
+  border-radius: 0.5rem;
+  color: #f2f3f5;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 /* Color comes from badgeColors (Badge colors settings page), set inline

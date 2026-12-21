@@ -6,6 +6,7 @@ import type { BadgeKey, UseBadgeColors } from '../hooks/useBadgeColors';
 import type { StatusStyle, UseStatusStyles } from '../hooks/useStatusStyles';
 import { useCardConfig } from '../hooks/useCardConfig';
 import { offerUndo } from './undoStore';
+import ArtistMore from './ArtistMore';
 import CardContextMenu, { type CardContextMenuItem } from './CardContextMenu';
 import { CARD_PLACEHOLDER } from '../utils/placeholder';
 import { hexToRgba, badgeStyle } from '../utils/color';
@@ -254,18 +255,19 @@ const VariantCardView = memo(function VariantCardView({
               <User size={13} />
               <span className="info-label">Artist:</span>
               <span className="info-value-group">
-                {artistNames.map((name) => (
-                  <span
-                    key={name}
-                    className={`info-value ${onFilterArtist ? 'info-value-clickable' : ''}`}
-                    style={badgeStyle(badgeGet('artist'), 0.06, 0.1)}
-                    onClick={onFilterArtist ? () => onFilterArtist(name) : undefined}
-                    role={onFilterArtist ? 'button' : undefined}
-                    title={onFilterArtist ? `Filter by artist: ${name}` : undefined}
-                  >
-                    {name}
-                  </span>
-                ))}
+                {/* One line for every card: the first artist, the rest on hover. */}
+                <span
+                  className={`info-value ${onFilterArtist ? 'info-value-clickable' : ''}`}
+                  style={badgeStyle(badgeGet('artist'), 0.06, 0.1)}
+                  onClick={onFilterArtist ? () => onFilterArtist(artistNames[0]) : undefined}
+                  role={onFilterArtist ? 'button' : undefined}
+                  title={onFilterArtist ? `Filter by artist: ${artistNames[0]}` : undefined}
+                >
+                  {artistNames[0]}
+                </span>
+                {artistNames.length > 1 && (
+                  <ArtistMore names={artistNames} style={badgeStyle(badgeGet('artist'), 0.06, 0.1)} />
+                )}
               </span>
             </div>
           )}

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import VariantCard from './VariantCard';
 import { CardConfigProvider } from '../contexts/CardConfigContext';
 import type { CardConfig } from '../contexts/cardConfigStore';
@@ -100,8 +100,22 @@ describe('VariantCard', () => {
   it('strips the "(Inker)" role suffix from an artist name', () => {
     renderCard(makeVariant({ artName: 'Dan Hipp (Inker), Jane Doe' }));
     expect(screen.getByText('Dan Hipp')).toBeInTheDocument();
-    expect(screen.getByText('Jane Doe')).toBeInTheDocument();
     expect(screen.queryByText(/Inker/)).not.toBeInTheDocument();
+  });
+
+  it('shows the first artist and a counter for the others', () => {
+    renderCard(makeVariant({ artName: 'Gil Kane, Bill Everett, Sam Rosen' }));
+    expect(screen.getByText('Gil Kane')).toBeInTheDocument();
+    expect(screen.queryByText('Bill Everett')).not.toBeInTheDocument();
+    fireEvent.mouseEnter(screen.getByText('+2'));
+    expect(screen.getByRole('tooltip')).toHaveTextContent('Gil KaneBill EverettSam Rosen');
+    fireEvent.mouseLeave(screen.getByText('+2'));
+    expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+  });
+
+  it('shows no counter for a single artist', () => {
+    renderCard(makeVariant({ artName: 'Walter Simonson' }));
+    expect(screen.queryByText(/^\+\d/)).not.toBeInTheDocument();
   });
 
   it('shows the fixed tier price for the card\'s rarity', () => {
