@@ -273,15 +273,15 @@
 
 .info-label {
   color: #7d8493;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .info-value-group {
   margin-left: auto;
   display: flex;
-  flex-wrap: wrap;
   justify-content: flex-end;
   gap: calc(0.3 * var(--u));
-  max-width: 65%;
   min-width: 0;
 }
 
