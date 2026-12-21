@@ -25,17 +25,17 @@ export const DEFAULT_STYLE: StatusStyle = {
 };
 
 // Built-in status keys ship a sensible preset COLOR so turning one on for
-// the first time doesn't start from a random hue, but never a style/border
-// active out of the box - the whole point of this settings system is that
-// nothing shows until the user picks it, so what a card displays always
-// matches what its row on the settings page says. Every other key (a list
-// tab the user hasn't configured) falls back to DEFAULT_STYLE - same colors
-// as no preset at all.
+// the first time doesn't start from a random hue. Only Unreleased starts with
+// an indicator (a bar with the countdown); nothing else shows until picked,
+// so what a card displays always matches what its row on the settings page
+// says. Every other key (a list tab the user hasn't configured) falls back
+// to DEFAULT_STYLE - same colors as no preset at all.
 export const BUILTIN_DEFAULTS: Record<string, StatusStyle> = {
   unreleased: {
-    indicator: { style: 'none', color: '#e74c3c', opacity: 0.75 },
+    indicator: { style: 'bar', color: '#e74c3c', opacity: 0.75 },
     border: { enabled: false, color: '#e74c3c' },
     hiddenOnTabs: [],
+    releaseInfo: 'countdown',
   },
   owned: {
     indicator: { style: 'none', color: '#e74c3c', opacity: 1 },

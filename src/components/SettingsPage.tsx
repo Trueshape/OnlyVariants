@@ -48,29 +48,31 @@ export default function SettingsPage({
     <div className="settings-page">
       <h1>Settings</h1>
 
-      <SyncSettings />
-
-      <section className="settings-section">
-        <h2>Backup</h2>
-        <p className="settings-section-desc">Save your lists, tabs and settings to a file to restore them elsewhere.</p>
-        <div className="settings-backup-actions">
-          <button type="button" className="settings-btn" onClick={exportLists}>
-            <Download size={16} />
-            Export to file
-          </button>
-          <button type="button" className="settings-btn" onClick={() => fileInputRef.current?.click()}>
-            <Upload size={16} />
-            Import from file
-          </button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/json,.json"
-            hidden
-            onChange={onPickFile}
-          />
-        </div>
-      </section>
+      <div className="settings-top">
+        <SyncSettings />
+        <div className="settings-divider" />
+        <section className="settings-section">
+          <h2>Backup</h2>
+          <p className="settings-section-desc">Save your lists, tabs and settings to a file to restore them elsewhere.</p>
+          <div className="settings-backup-actions">
+            <button type="button" className="settings-btn" onClick={exportLists}>
+              <Download size={16} />
+              Export to file
+            </button>
+            <button type="button" className="settings-btn" onClick={() => fileInputRef.current?.click()}>
+              <Upload size={16} />
+              Import from file
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={onPickFile}
+            />
+          </div>
+        </section>
+      </div>
 
       <section className="settings-section">
         <CardStyleSettings

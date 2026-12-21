@@ -30,32 +30,30 @@ export default function SyncSettings() {
   return (
     <section className="settings-section">
       <h2>Sync</h2>
-      <div className="settings-sync-row">
-        <p className="settings-section-desc">Same lists, settings and owned cards on your PC and online.</p>
-        {connected ? (
-          <div className="settings-backup-actions">
-            <span className="settings-sync-state">Syncing</span>
-            <button type="button" className="settings-btn" onClick={disconnect}>
-              Disconnect
-            </button>
-          </div>
-        ) : (
-          <form className="settings-backup-actions" onSubmit={connect}>
-            <input
-              type="password"
-              className="settings-input"
-              aria-label="Sync password"
-              placeholder="Sync password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            <button type="submit" className="settings-btn" disabled={!password}>
-              Connect
-            </button>
-          </form>
-        )}
-      </div>
+      <p className="settings-section-desc">Same lists, settings and owned cards on your PC and online.</p>
+      {connected ? (
+        <div className="settings-backup-actions">
+          <span className="settings-sync-state">Syncing</span>
+          <button type="button" className="settings-btn" onClick={disconnect}>
+            Disconnect
+          </button>
+        </div>
+      ) : (
+        <form className="settings-backup-actions" onSubmit={connect}>
+          <input
+            type="password"
+            className="settings-input"
+            aria-label="Sync password"
+            placeholder="Sync password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <button type="submit" className="settings-btn" disabled={!password}>
+            Connect
+          </button>
+        </form>
+      )}
       {message && <p role="status">{message}</p>}
     </section>
   );

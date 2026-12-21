@@ -65,18 +65,21 @@ export const BADGE_LABELS: Record<BadgeKey, string> = {
 const STORAGE_KEY = 'marvelSnapBadgeColors';
 
 // The Vault qualities use the game's own frame colors (blue, purple, gold),
-// sampled from its Collector's Vault screen. The rest match each badge's previous hardcoded color (every rarity tier, and
-// both price currencies, shared one color each), so turning this feature on
-// doesn't change anything until the user picks something else.
+// sampled from its Collector's Vault screen. Source, rarity and price are the
+// colors picked in the app's own settings; the rest keep the original grey.
 export const DEFAULT_BADGE_COLORS: Record<BadgeKey, string> = {
-  source: '#2ecc71',
-  ...Object.fromEntries(RARITY_TIERS.map((t) => [`rarity:${t}`, '#8fa1f7'])),
+  source: '#e2e9e5',
+  'rarity:Rare': '#75eaa8',
+  'rarity:SuperRare': '#536ef3',
+  'rarity:Ultimate': '#b01fff',
+  'rarity:Spotlight': '#ffa200',
   'vault:Amazing': '#31bbff',
   'vault:Sensational': '#c785f3',
   'vault:Exquisite': '#fad057',
   artist: '#dfe2e8',
   theme: '#dfe2e8',
-  ...Object.fromEntries(PRICE_CURRENCIES.map((c) => [`price:${c}`, '#dfe2e8'])),
+  'price:gold': '#edd32c',
+  'price:token': '#636369',
   bundle: '#dfe2e8',
 } as Record<BadgeKey, string>;
 
