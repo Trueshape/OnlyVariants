@@ -19,6 +19,8 @@ describe('mergeValue', () => {
 
   it('leaves the view of this device alone', () => {
     expect(isSyncKey('marvelSnapListView')).toBe(false);
+    expect(isSyncKey('marvelSnapCardColumns')).toBe(true);
+    expect(isSyncKey('marvelSnapStatusStyles')).toBe(true);
     expect(isSyncKey('marvelSnapSyncPassword')).toBe(false);
     expect(isSyncKey('marvelSnapList:x')).toBe(true);
     expect(isSyncKey('marvelSnapOwned')).toBe(true);

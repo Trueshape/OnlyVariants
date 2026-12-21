@@ -6,8 +6,8 @@ const PASSWORD_KEY = 'marvelSnapSyncPassword';
 // "changed elsewhere".
 const BASE_KEY = 'marvelSnapSyncBase';
 
-// How a card list is scrolled and filtered stays per device.
-const DEVICE_KEYS = ['marvelSnapListView', 'marvelSnapCardColumns', 'marvelSnapHideCardDetails', 'marvelSnapUnreleasedWishlistOnly'];
+// The tab and filters you left open stay per device; the settings sync.
+const DEVICE_KEYS = ['marvelSnapListView'];
 
 export const isSyncKey = (k: string) =>
   !DEVICE_KEYS.includes(k) && (isBackupKey(k) || k === 'marvelSnapOwned' || k === 'marvelSnapAcquisitionDates');
