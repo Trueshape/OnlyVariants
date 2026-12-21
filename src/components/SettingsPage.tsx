@@ -52,11 +52,7 @@ export default function SettingsPage({
 
       <section className="settings-section">
         <h2>Backup</h2>
-        <p className="settings-section-desc">
-          Save your wishlist, custom lists, tabs, and these settings to a file, so they can be
-          restored on another machine or after clearing browser data. Doesn't include the card
-          database or your owned-cards data - those come back on their own from the game save.
-        </p>
+        <p className="settings-section-desc">Save your lists, tabs and settings to a file to restore them elsewhere.</p>
         <div className="settings-backup-actions">
           <button type="button" className="settings-btn" onClick={exportLists}>
             <Download size={16} />
