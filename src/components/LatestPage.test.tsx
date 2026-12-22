@@ -10,7 +10,7 @@ import { DEFAULT_STYLE } from '../hooks/useStatusStyles';
 
 afterEach(() => cleanup());
 
-const card = (addedDate: string): Variant => ({ id: addedDate, cardName: 'Thor', variantName: 'Pixel', releaseStatus: 'released', addedDate });
+const card = (addedDate: string): Variant => ({ id: addedDate, cardName: 'Thor', variantName: 'Pixel', releaseStatus: 'unreleased', addedDate });
 
 it('adds a card to a list with one click and keeps owned ones off the wishlist', () => {
   const add = vi.fn();
