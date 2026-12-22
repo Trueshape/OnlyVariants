@@ -51,14 +51,15 @@ function App() {
     [tabs, listStore]
   );
 
-  // A Summary bar opens the Unowned tab filtered to its group. The list reads
+  // A Summary bar opens the Unowned tab filtered to its group, and like the bar
+  // counts only what's out. The list reads
   // these filters from storage when it mounts.
   const showMissing = useCallback((filters: SummaryFilters) => {
     try {
       const saved = JSON.parse(localStorage.getItem('marvelSnapListView') || '{}');
       localStorage.setItem(
         'marvelSnapListView',
-        JSON.stringify({ sortBy: saved.sortBy, activeTabId: 'unowned', ...filters })
+        JSON.stringify({ sortBy: saved.sortBy, activeTabId: 'unowned', releaseFilter: 'released', ...filters })
       );
     } catch {
       // ignore storage failures: the tab still opens

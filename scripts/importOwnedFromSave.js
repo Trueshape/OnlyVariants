@@ -84,6 +84,13 @@ function main() {
     }
   }
 
+  // Un salvataggio appena ricreato dal gioco puo' essere vuoto: non deve
+  // cancellare la collezione gia' importata.
+  if (ownedIds.length === 0) {
+    console.error('❌ Nessuna variante nel salvataggio: tengo la collezione gia\' importata.');
+    process.exit(1);
+  }
+
   console.log(`✅ Estratte ${ownedIds.length} varianti possedute\n`);
 
   // La vera data di acquisizione (quando la variante è stata ottenuta in gioco,

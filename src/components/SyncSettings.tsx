@@ -1,11 +1,12 @@
-import { useState } from 'react';
-import { getSyncPassword, setSyncPassword, sync } from '../utils/sync';
+import { useState, useSyncExternalStore } from 'react';
+import { getSyncPassword, getSyncProblem, setSyncPassword, subscribeSyncProblem, sync } from '../utils/sync';
 
 /** Turns syncing on for this device with the owner's password. */
 export default function SyncSettings() {
   const [connected, setConnected] = useState(() => !!getSyncPassword());
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
+  const problem = useSyncExternalStore(subscribeSyncProblem, getSyncProblem);
 
   const connect = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,7 +34,13 @@ export default function SyncSettings() {
       <p className="settings-section-desc">Same lists, settings and owned cards on your PC and online.</p>
       {connected ? (
         <div className="settings-backup-actions">
-          <span className="settings-sync-state">Syncing</span>
+          {problem ? (
+            <span className="settings-sync-state settings-sync-problem" role="status">
+              Not syncing: {problem} Your changes are kept in this browser.
+            </span>
+          ) : (
+            <span className="settings-sync-state">Syncing</span>
+          )}
           <button type="button" className="settings-btn" onClick={disconnect}>
             Disconnect
           </button>

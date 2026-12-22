@@ -61,6 +61,10 @@
   font-weight: 600;
 }
 
+.settings-sync-problem {
+  color: #f0a35e;
+}
+
 .settings-btn {
   display: inline-flex;
   align-items: center;

@@ -1,5 +1,6 @@
 // Keeps lists, settings and owned cards the same on the PC and the online site.
 import { isBackupKey } from './listBackup';
+import { DEFAULT_TABS } from '../hooks/useTabs';
 
 const PASSWORD_KEY = 'marvelSnapSyncPassword';
 // What both sides held after the last sync: tells apart "changed here" from
@@ -13,6 +14,8 @@ export const isSyncKey = (k: string) =>
   !DEVICE_KEYS.includes(k) && (isBackupKey(k) || k === 'marvelSnapOwned' || k === 'marvelSnapAcquisitionDates');
 
 type Data = Record<string, string>;
+
+const WRONG_PASSWORD = 'Wrong password.';
 
 const API = () =>
   window.location.hostname === 'localhost' ? 'https://only-variants.vercel.app/api/sync' : '/api/sync';
@@ -86,16 +89,20 @@ export const hasLocalChanges = () => {
   return [...new Set([...Object.keys(local), ...Object.keys(base)])].some((k) => local[k] !== base[k]);
 };
 
+// Tabs nobody has touched yet: a browser just opened has these.
+const UNTOUCHED_TABS = JSON.stringify(DEFAULT_TABS);
+
 /** Pulls, merges and pushes. True when something on this device changed. */
-export async function sync(): Promise<boolean> {
+export async function sync(attempt = 1): Promise<boolean> {
   const headers = {
     Authorization: `Bearer ${encodeURIComponent(getSyncPassword())}`,
     'Content-Type': 'application/json',
   };
   const response = await fetch(API(), { headers });
-  if (response.status === 401) throw new Error('Wrong password.');
+  if (response.status === 429) throw new Error('Too many wrong passwords. Try again in 15 minutes.');
+  if (response.status === 401) throw new Error(WRONG_PASSWORD);
   if (!response.ok) throw new Error(`Sync isn't available (${response.status}).`);
-  const remote: Data = (await response.json()).data;
+  const { data: remote, version }: { data: Data; version?: string } = await response.json();
 
   const local = readLocal();
   // An empty database must never look like "everything was deleted".
@@ -104,13 +111,18 @@ export async function sync(): Promise<boolean> {
   const upload: Record<string, string | null> = {};
 
   for (const key of new Set([...Object.keys(local), ...Object.keys(remote)])) {
-    const value = mergeValue(base[key], local[key], remote[key]);
+    // Untouched tabs aren't a choice: joining them would bring back a default
+    // tab deleted elsewhere.
+    const untouched = key === 'marvelSnapTabs' && !(key in base) && key in remote && local[key] === UNTOUCHED_TABS;
+    const value = untouched ? remote[key] : mergeValue(base[key], local[key], remote[key]);
     if (value !== undefined) next[key] = value;
     if (value !== remote[key]) upload[key] = value ?? null;
   }
 
   if (Object.keys(upload).length) {
-    const saved = await fetch(API(), { method: 'PUT', headers, body: JSON.stringify({ data: upload }) });
+    const saved = await fetch(API(), { method: 'PUT', headers, body: JSON.stringify({ data: upload, version }) });
+    // Another device saved in the meantime: start again from what it wrote.
+    if (saved.status === 409 && attempt < 4) return sync(attempt + 1);
     if (!saved.ok) throw new Error(`Sync couldn't save (${saved.status}).`);
   }
 
@@ -129,19 +141,42 @@ export async function sync(): Promise<boolean> {
   return changedHere;
 }
 
+// Why the last sync failed; empty while it works.
+let problem = '';
+const listeners = new Set<() => void>();
+const setProblem = (next: string) => {
+  problem = next;
+  listeners.forEach((l) => l());
+};
+export const getSyncProblem = () => problem;
+export const subscribeSyncProblem = (listener: () => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+};
+
 /**
  * Syncs when the app opens or gets the focus back, and shortly after a change.
  * The page reloads when something arrived from elsewhere.
  */
 export function startSync() {
   let busy = false;
+  // Not tried again until it's changed.
+  let refused = '';
   const go = async () => {
-    if (busy || !getSyncPassword()) return;
+    const password = getSyncPassword();
+    if (busy || !password || password === refused) return;
     busy = true;
     try {
-      if (await sync()) window.location.reload();
-    } catch {
-      // Offline or not set up: everything keeps working from this browser.
+      const changed = await sync();
+      setProblem('');
+      if (changed) window.location.reload();
+    } catch (err) {
+      // Everything keeps working from this browser; Settings says why.
+      const message = err instanceof TypeError ? "Can't reach the online copy." : (err as Error).message;
+      if (message === WRONG_PASSWORD) refused = password;
+      setProblem(message);
     } finally {
       busy = false;
     }

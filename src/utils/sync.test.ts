@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { isSyncKey, mergeValue, sync } from './sync';
+import { DEFAULT_TABS } from '../hooks/useTabs';
+import { getSyncProblem, isSyncKey, mergeValue, setSyncPassword, startSync, sync } from './sync';
 
 const list = (...ids: string[]) => JSON.stringify(ids);
 
@@ -46,6 +47,34 @@ describe('sync', () => {
     expect(JSON.parse(String(fetch.mock.calls[1][1]!.body)).data.marvelSnapWishlist).toBe(list('a'));
   });
 
+  it('does not bring back a default tab deleted elsewhere on a new browser', async () => {
+    const tabs = 'marvelSnapTabs';
+    const online = JSON.stringify(DEFAULT_TABS.filter((t) => t.id !== 'disliked'));
+    localStorage.setItem(tabs, JSON.stringify(DEFAULT_TABS));
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ data: { [tabs]: online } })));
+    expect(await sync()).toBe(true);
+    expect(localStorage.getItem(tabs)).toBe(online);
+  });
+
+  it('says why it is not syncing, and stops once it works', async () => {
+    let answer = () => new Response('', { status: 502 });
+    let onFocus = () => {};
+    vi.stubGlobal('window', {
+      location: { hostname: 'localhost', reload: () => {} },
+      addEventListener: (_: string, fn: () => void) => (onFocus = fn),
+      setInterval: () => 0,
+    });
+    vi.stubGlobal('fetch', async () => answer());
+    setSyncPassword('x');
+    startSync();
+    await vi.waitFor(() => expect(getSyncProblem()).toContain('502'));
+    answer = () => new Response(JSON.stringify({ data: {} }));
+    await vi.waitFor(() => {
+      onFocus();
+      expect(getSyncProblem()).toBe('');
+    });
+  });
+
   describe('with a change on both sides', () => {
     const wishlist = 'marvelSnapWishlist';
     const details = 'marvelSnapHideCardDetails';
@@ -75,6 +104,20 @@ describe('sync', () => {
       duringUpload = () => {};
       expect(await sync()).toBe(true);
       expect(localStorage.getItem(wishlist)).toBe(list('a', 'b'));
+    });
+
+    it('starts again when another device saved first', async () => {
+      let first = true;
+      duringUpload = () => {
+        if (!first) return;
+        first = false;
+        online = { ...online, [wishlist]: list('a', 'b', 'z') };
+        return new Response('', { status: 409 });
+      };
+      localStorage.setItem(wishlist, list('a', 'c'));
+      expect(await sync()).toBe(true);
+      expect(online[wishlist]).toBe(list('a', 'b', 'z', 'c'));
+      expect(localStorage.getItem(wishlist)).toBe(list('a', 'b', 'z', 'c'));
     });
 
     it('keeps a card added during the upload', async () => {
