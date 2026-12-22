@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Search, Heart, X } from 'lucide-react';
 import type { Variant } from '../types/variant';
+import type { Facet } from '../utils/listFilters';
 import { useCardConfig } from '../hooks/useCardConfig';
 import { snapCompleteService } from '../services/snapCompleteService';
 import VariantCard from './VariantCard';
@@ -10,12 +12,14 @@ import '../styles/UnreleasedCards.css';
 interface UnreleasedCardsProps {
   allVariants: Variant[];
   ownedIds: Set<string>;
+  onFilter: (facet: Facet, value: string) => void;
 }
 
 // Stable empty array so the "no wishlist tab" case doesn't churn memo deps.
 const EMPTY_IDS: string[] = [];
 
-export default function UnreleasedCards({ allVariants, ownedIds }: UnreleasedCardsProps) {
+export default function UnreleasedCards({ allVariants, ownedIds, onFilter }: UnreleasedCardsProps) {
+  const navigate = useNavigate();
   const { listTabs, listStore } = useCardConfig();
   const wishlistKey = listTabs.find((t) => t.kind === 'wishlist')?.listKey;
   const wishlistIds = wishlistKey ? listStore.list(wishlistKey).ids : EMPTY_IDS;
@@ -182,6 +186,10 @@ export default function UnreleasedCards({ allVariants, ownedIds }: UnreleasedCar
           index={lightbox.index}
           onNavigate={(index) => setLightbox((lb) => (lb ? { ...lb, index } : lb))}
           onClose={() => setLightbox(null)}
+          onFilter={(facet, value) => {
+            onFilter(facet, value);
+            navigate('/');
+          }}
         />
       )}
     </div>

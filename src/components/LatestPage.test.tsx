@@ -2,6 +2,7 @@
 import '@testing-library/jest-dom/vitest';
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import type { Variant } from '../types/variant';
 import LatestPage from './LatestPage';
 import { useLatest } from '../hooks/useLatest';
@@ -27,8 +28,9 @@ it('adds a card to a list with one click and keeps owned ones off the wishlist',
         badgeColors: { get: () => '#dfe2e8', isCustomized: () => false, set: () => {}, reset: () => {} },
       }}
     >
-      <LatestPage cards={[card('2026-12-20')]} ownedIds={new Set(['2026-12-20'])} onSeen={onSeen} />
-    </CardConfigProvider>
+      <LatestPage cards={[card('2026-12-20')]} ownedIds={new Set(['2026-12-20'])} onSeen={onSeen} onFilter={() => {}} />
+    </CardConfigProvider>,
+    { wrapper: MemoryRouter }
   );
   expect(onSeen).toHaveBeenCalled();
   expect(screen.getByRole('button', { name: 'Wishlist' })).toBeDisabled();

@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { Variant } from '../types/variant';
+import type { Facet } from '../utils/listFilters';
+import { useCardConfig } from '../hooks/useCardConfig';
+import { badgeStyle } from '../utils/color';
 import { CARD_PLACEHOLDER } from '../utils/placeholder';
 import { getVariantPrice } from '../utils/tierPrices';
 import '../styles/CardLightbox.css';
@@ -11,11 +14,14 @@ interface CardLightboxProps {
   index: number;
   onNavigate: (index: number) => void;
   onClose: () => void;
+  /** Shows the cards sharing this value; the enlarged card closes. */
+  onFilter: (facet: Facet, value: string) => void;
 }
 
 const SWIPE_THRESHOLD = 50;
 
-export default function CardLightbox({ variants, index, onNavigate, onClose }: CardLightboxProps) {
+export default function CardLightbox({ variants, index, onNavigate, onClose, onFilter }: CardLightboxProps) {
+  const { badgeColors } = useCardConfig();
   const variant = variants[index];
   const hasPrev = index > 0;
   const hasNext = index < variants.length - 1;
@@ -75,6 +81,22 @@ export default function CardLightbox({ variants, index, onNavigate, onClose }: C
 
   const src = variant.imageUrl || CARD_PLACEHOLDER;
   const price = getVariantPrice(variant);
+
+  const details = (
+    [
+      { facet: 'character', label: 'Character', color: 'artist', values: [variant.cardName] },
+      { facet: 'artist', label: 'Artist', color: 'artist', values: variant.artName?.split(',').map((n) => n.trim()) ?? [] },
+      {
+        facet: 'theme',
+        label: 'Theme',
+        color: 'theme',
+        values: variant.variantName === 'Unknown Variant' ? [] : [variant.variantName],
+      },
+      { facet: 'source', label: 'Source', color: 'source', values: [variant.source ?? ''] },
+    ] as const
+  )
+    .map((d) => ({ ...d, values: d.values.filter(Boolean) }))
+    .filter((d) => d.values.length > 0);
 
   const onTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.touches[0]?.clientX ?? null;
@@ -148,6 +170,31 @@ export default function CardLightbox({ variants, index, onNavigate, onClose }: C
             />
             {price.amount.toLocaleString()} {price.currency === 'gold' ? 'Gold' : 'Tokens'}
           </div>
+        )}
+        {loaded && (
+          <dl className="card-lightbox-details" onClick={(e) => e.stopPropagation()}>
+            {details.map(({ facet, label, color, values }) => (
+              <div key={facet}>
+                <dt>{label}</dt>
+                <dd>
+                  {values.map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      style={badgeStyle(badgeColors.get(color))}
+                      title={`Filter by ${facet}: ${value}`}
+                      onClick={() => {
+                        onFilter(facet, value);
+                        onClose();
+                      }}
+                    >
+                      {value}
+                    </button>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
         )}
       </div>
 

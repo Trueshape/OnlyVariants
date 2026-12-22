@@ -213,6 +213,14 @@ export default function VariantsList({
   const filterByArtist = useCallback((v: string) => setArtistFilter([v]), [setArtistFilter]);
   const filterByTheme = useCallback((v: string) => setThemeFilter([v]), [setThemeFilter]);
 
+  const { setCharacterFilter } = view;
+  const filterFromLightbox = (facet: Facet, value: string) => {
+    if (facet === 'character') setCharacterFilter([value]);
+    else if (facet === 'artist') filterByArtist(value);
+    else if (facet === 'theme') filterByTheme(value);
+    else if (facet === 'source') filterBySource(value);
+  };
+
   const tabCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const tab of tabs.tabs) {
@@ -320,7 +328,7 @@ export default function VariantsList({
         )}
       </div>
 
-      <LightboxHost />
+      <LightboxHost onFilter={filterFromLightbox} />
     </div>
   );
 }

@@ -18,6 +18,7 @@ import { useCardFrame } from './hooks/useCardFrame';
 import { useLatest } from './hooks/useLatest';
 import { useVariantsData } from './hooks/useVariantsData';
 import { CardConfigProvider } from './contexts/CardConfigContext';
+import type { Facet } from './utils/listFilters';
 import { getVariantPrice } from './utils/tierPrices';
 import './App.css';
 
@@ -53,21 +54,25 @@ function App() {
     [tabs, listStore]
   );
 
-  // A Summary bar opens the Unowned tab filtered to its group, and like the bar
-  // counts only what's out. The list reads
-  // these filters from storage when it mounts.
-  const showMissing = useCallback((filters: SummaryFilters) => {
+  // Opens a tab with only these filters, from another page. The list reads
+  // them from storage when it mounts.
+  const openTab = useCallback((tabId: string, filters: object) => {
     try {
       const saved = JSON.parse(localStorage.getItem('marvelSnapListView') || '{}');
       localStorage.setItem(
         'marvelSnapListView',
-        JSON.stringify({ sortBy: saved.sortBy, activeTabId: 'unowned', releaseFilter: 'released', ...filters })
+        JSON.stringify({ sortBy: saved.sortBy, activeTabId: tabId, ...filters })
       );
     } catch {
       // ignore storage failures: the tab still opens
     }
-    setActiveTabId('unowned');
+    setActiveTabId(tabId);
   }, []);
+  // A Summary bar opens the Unowned tab filtered to its group, and like the bar
+  // counts only what's out.
+  const showMissing = (filters: SummaryFilters) => openTab('unowned', { releaseFilter: 'released', ...filters });
+  // Latest and Upcoming have no filters: an enlarged card there opens All.
+  const showFiltered = (facet: Facet, value: string) => openTab('all', { [`${facet}Filter`]: [value] });
 
   const wishlistKey = useMemo(
     () => tabs.tabs.find((t) => t.kind === 'wishlist')?.listKey,
@@ -201,11 +206,11 @@ function App() {
                 />
                 <Route
                   path="/latest"
-                  element={<LatestPage cards={latest.cards} ownedIds={ownedIds} onSeen={latest.markSeen} />}
+                  element={<LatestPage cards={latest.cards} ownedIds={ownedIds} onSeen={latest.markSeen} onFilter={showFiltered} />}
                 />
                 <Route
                   path="/unreleased"
-                  element={<UnreleasedCards allVariants={allVariants} ownedIds={ownedIds} />}
+                  element={<UnreleasedCards allVariants={allVariants} ownedIds={ownedIds} onFilter={showFiltered} />}
                 />
                 <Route
                   path="/summary"
