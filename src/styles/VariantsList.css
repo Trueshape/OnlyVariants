@@ -50,7 +50,7 @@
 }
 
 .filter-field label {
-  font-size: 0.7rem;
+  font-size: max(11px, 0.7rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -67,7 +67,7 @@
   color: #dfe2e8;
   border-radius: 0.5rem;
   padding: 0 0.65rem;
-  font-size: 0.875rem;
+  font-size: max(11px, 0.875rem);
   line-height: 2.5rem;
   cursor: pointer;
   transition: border-color 0.2s ease;
@@ -105,13 +105,13 @@
   min-width: 0;
   border: none;
   outline: none;
-  font-size: 0.875rem;
+  font-size: max(11px, 0.875rem);
   color: #dfe2e8;
   background: transparent;
 }
 
 .search-input::placeholder {
-  color: #565c69;
+  color: #8a91a0;
 }
 
 /* Round "x" inside the search bar (shared by the main list and Upcoming). */
@@ -177,7 +177,7 @@
 }
 
 .rarity-filter-label {
-  font-size: 0.7rem;
+  font-size: max(11px, 0.7rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -197,7 +197,7 @@
   color: #9aa0ab;
   padding: 0.4rem 0.85rem;
   border-radius: 999px;
-  font-size: 0.8rem;
+  font-size: max(11px, 0.8rem);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -209,8 +209,8 @@
 }
 
 .rarity-chip.active {
-  background: #e74c3c;
-  border-color: #e74c3c;
+  background: #c0392b;
+  border-color: #c0392b;
   color: white;
 }
 
@@ -219,7 +219,7 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-size: 0.85rem;
+  font-size: max(11px, 0.85rem);
   color: #9aa0ab;
   white-space: nowrap;
 }
@@ -237,7 +237,7 @@
   color: #9aa0ab;
   padding: 0.35rem 0.7rem;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: max(11px, 0.75rem);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -334,7 +334,7 @@
   border: 1px solid #23262e;
   border-radius: 0.5rem;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: max(11px, 0.85rem);
   color: #f2f3f5;
   cursor: pointer;
 }
@@ -364,7 +364,7 @@
   border: 0;
   border-bottom: 1px solid #23262e;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: max(11px, 0.85rem);
   color: #f2f3f5;
 }
 
@@ -385,7 +385,7 @@
   background: none;
   border: 0;
   font: inherit;
-  font-size: 0.85rem;
+  font-size: max(11px, 0.85rem);
   text-transform: none;
   letter-spacing: normal;
   font-weight: 400;
@@ -419,7 +419,7 @@
    the "Showing" line. */
 .owned-share {
   margin-right: auto;
-  font-size: 0.85rem;
+  font-size: max(11px, 0.85rem);
   color: #9aa0ab;
 }
 

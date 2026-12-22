@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState, useEffect, type CSSProperties } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Routes, Route } from 'react-router-dom';
 import Navigation from './components/Navigation';
 import ScrollToTop from './components/ScrollToTop';
 import UndoToast from './components/UndoToast';
@@ -159,67 +159,76 @@ function App() {
           onRequestTab={setActiveTabId}
           badgeColors={badgeColors}
         />
-        {loadError ? (
-          <div className="loading load-error">
-            <p>Couldn't load the card data.</p>
-            <p className="load-error-hint">
-              Check your connection, or close and reopen <code>Avvia OnlyVariants.bat</code> to rebuild the data.
-            </p>
-            <button onClick={retry}>Retry</button>
-          </div>
-        ) : loading ? (
-          <div className="loading">Loading cards...</div>
-        ) : (
-          <CardConfigProvider value={{ listTabs, listStore, statusStyles, badgeColors }}>
-            <Routes>
-              <Route
-                path="/"
-                element={
-                  <VariantsList
-                    allVariants={allVariants}
-                    ownedIds={ownedIds}
-                    acquisitionDates={acquisitionDates}
-                    tabs={tabs}
-                    onDeleteTab={deleteTab}
-                    cardColumns={cardColumns}
-                    activeTabId={activeTabId}
-                    setActiveTabId={selectTab}
-                  />
-                }
-              />
-              <Route
-                path="/unreleased"
-                element={<UnreleasedCards allVariants={allVariants} ownedIds={ownedIds} />}
-              />
-              <Route
-                path="/summary"
-                element={
-                  <SummaryPage
-                    allVariants={allVariants}
-                    ownedIds={ownedIds}
-                    lists={summaryLists}
-                    onShowMissing={showMissing}
-                  />
-                }
-              />
-              <Route
-                path="/settings"
-                element={
-                  <SettingsPage
-                    allVariants={allVariants}
-                    allTabs={tabs.tabs}
-                    listTabs={listTabs}
-                    statusStyles={statusStyles}
-                    badgeColors={badgeColors}
-                    cardFrame={cardFrame}
-                    onCardFrameChange={setCardFrame}
-                  />
-                }
-              />
-            </Routes>
-            <UndoToast />
-          </CardConfigProvider>
-        )}
+        <main>
+          {loadError ? (
+            <div className="loading load-error">
+              <p>Couldn't load the card data.</p>
+              <p className="load-error-hint">
+                {import.meta.env.DEV ? (
+                  <>
+                    Check your connection, or close and reopen <code>Avvia OnlyVariants.bat</code> to rebuild the data.
+                  </>
+                ) : (
+                  'Check your connection and try again.'
+                )}
+              </p>
+              <button onClick={retry}>Retry</button>
+            </div>
+          ) : loading ? (
+            <div className="loading">Loading cards...</div>
+          ) : (
+            <CardConfigProvider value={{ listTabs, listStore, statusStyles, badgeColors }}>
+              <Routes>
+                <Route
+                  path="/"
+                  element={
+                    <VariantsList
+                      allVariants={allVariants}
+                      ownedIds={ownedIds}
+                      acquisitionDates={acquisitionDates}
+                      tabs={tabs}
+                      onDeleteTab={deleteTab}
+                      cardColumns={cardColumns}
+                      activeTabId={activeTabId}
+                      setActiveTabId={selectTab}
+                    />
+                  }
+                />
+                <Route
+                  path="/unreleased"
+                  element={<UnreleasedCards allVariants={allVariants} ownedIds={ownedIds} />}
+                />
+                <Route
+                  path="/summary"
+                  element={
+                    <SummaryPage
+                      allVariants={allVariants}
+                      ownedIds={ownedIds}
+                      lists={summaryLists}
+                      onShowMissing={showMissing}
+                    />
+                  }
+                />
+                <Route
+                  path="/settings"
+                  element={
+                    <SettingsPage
+                      allVariants={allVariants}
+                      allTabs={tabs.tabs}
+                      listTabs={listTabs}
+                      statusStyles={statusStyles}
+                      badgeColors={badgeColors}
+                      cardFrame={cardFrame}
+                      onCardFrameChange={setCardFrame}
+                    />
+                  }
+                />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+              <UndoToast />
+            </CardConfigProvider>
+          )}
+        </main>
       </div>
     </Router>
   );

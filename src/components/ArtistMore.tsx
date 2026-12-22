@@ -22,6 +22,9 @@ export default function ArtistMore({ names, style }: ArtistMoreProps) {
       <span
         className="info-value info-value-more"
         style={style}
+        tabIndex={0}
+        onFocus={(e) => show(e.currentTarget)}
+        onBlur={() => setAt(null)}
         onMouseEnter={(e) => show(e.currentTarget)}
         onMouseLeave={() => setAt(null)}
       >

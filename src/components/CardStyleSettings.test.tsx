@@ -86,3 +86,23 @@ it('allows changing the bar width only while the card background is off', () => 
   fireEvent.click(screen.getByLabelText('Card background'));
   expect(barWidth()).toHaveValue('0.8');
 });
+
+it('closes "Show on" with Escape or a click outside, not when a press started inside', () => {
+  const { container } = render(<Harness />);
+  const details = container.querySelector('details')!;
+  const open = () => {
+    details.open = true;
+    fireEvent(details, new Event('toggle'));
+  };
+  open();
+  fireEvent.keyDown(window, { key: 'Escape' });
+  expect(details.open).toBe(false);
+
+  open();
+  fireEvent.pointerDown(details);
+  fireEvent.pointerUp(document.body);
+  expect(details.open).toBe(true);
+  fireEvent.pointerDown(document.body);
+  fireEvent.pointerUp(document.body);
+  expect(details.open).toBe(false);
+});

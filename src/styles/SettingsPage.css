@@ -1,5 +1,5 @@
 .settings-page {
-  max-width: 1340px;
+  max-width: 83.75rem;
   margin: 0 auto;
   padding: 1.5rem 1.25rem 3rem;
 }
@@ -23,7 +23,7 @@
 .settings-section-desc {
   margin: 0 0 1rem 0;
   color: #9aa0ab;
-  font-size: 0.9rem;
+  font-size: max(11px, 0.9rem);
   max-width: 68ch;
   line-height: 1.5;
 }
@@ -57,7 +57,7 @@
 
 .settings-sync-state {
   color: #7bd88f;
-  font-size: 0.85rem;
+  font-size: max(11px, 0.85rem);
   font-weight: 600;
 }
 
@@ -70,7 +70,7 @@
   border: 1px solid #2c303a;
   background: #1c1f26;
   color: #dfe2e8;
-  font-size: 0.85rem;
+  font-size: max(11px, 0.85rem);
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;

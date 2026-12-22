@@ -16,6 +16,9 @@ html, body {
    close). */
 html {
   scrollbar-gutter: stable;
+  /* Every rem follows the window below ~1260px, so half and full screen keep
+     the same layout. Small text has its own 11px minimum. */
+  font-size: clamp(75%, 1.27vw, 100%);
 }
 
 * {
@@ -70,4 +73,24 @@ input, textarea {
 
 h1, h2, h3 {
   line-height: 1.1;
+}
+
+/* Read by screen readers only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

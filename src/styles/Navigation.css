@@ -16,6 +16,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 1rem;
 }
 
 .nav-title {
@@ -36,7 +37,7 @@
   color: white;
   font-style: italic;
   font-weight: 900;
-  font-size: 0.85rem;
+  font-size: max(11px, 0.85rem);
   letter-spacing: 0.02em;
   padding: 0.15rem 0.5rem;
   border-radius: 0.25rem;
@@ -83,8 +84,8 @@
 .nav-stats {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
-  font-size: 0.9rem;
+  gap: 1rem;
+  font-size: max(11px, 0.9rem);
 }
 
 .nav-stat {
@@ -115,6 +116,7 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  white-space: nowrap;
   color: white;
   text-decoration: none;
   font-weight: 500;
@@ -122,6 +124,11 @@
   border-radius: 0.5rem;
   transition: all 0.3s ease;
   border-bottom: 2px solid transparent;
+}
+
+.nav-link svg {
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 .nav-link:hover {

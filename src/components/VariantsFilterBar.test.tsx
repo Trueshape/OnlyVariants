@@ -103,7 +103,7 @@ describe('VariantsFilterBar', () => {
   it('reports search input changes to the parent', () => {
     const props = baseProps();
     render(<VariantsFilterBar {...props} />);
-    fireEvent.change(screen.getByPlaceholderText(/Spider-Man/), { target: { value: 'venom' } });
+    fireEvent.change(screen.getByLabelText('Search variant or card'), { target: { value: 'venom' } });
     expect(props.onSearchQueryChange).toHaveBeenCalledWith('venom');
   });
 

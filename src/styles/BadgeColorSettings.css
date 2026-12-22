@@ -26,7 +26,7 @@
 
 .bcs-row-head {
   color: #7d8493;
-  font-size: 0.7rem;
+  font-size: max(11px, 0.7rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -36,7 +36,7 @@
 .bcs-label {
   color: #dfe2e8;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: max(11px, 0.9rem);
 }
 
 .bcs-color-input {
@@ -60,7 +60,7 @@
   align-items: center;
   padding: 0.26rem 0.6rem;
   border-radius: 999px;
-  font-size: 0.66rem;
+  font-size: max(11px, 0.66rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.01em;

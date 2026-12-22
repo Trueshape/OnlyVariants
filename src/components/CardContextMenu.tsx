@@ -49,6 +49,25 @@ export default function CardContextMenu({ x, y, items, onClose }: CardContextMen
 
   usePressOutside(ref, onClose);
 
+  // Takes the focus, so the arrow keys work, and gives it back on closing
+  // unless something else was clicked.
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    ref.current?.focus({ preventScroll: true });
+    return () => {
+      if (document.activeElement === document.body) before?.focus({ preventScroll: true });
+    };
+  }, []);
+
+  const moveFocus = (e: React.KeyboardEvent) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const buttons = [...e.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled)')];
+    const current = buttons.indexOf(document.activeElement as HTMLElement);
+    const next = e.key === 'ArrowDown' ? current + 1 : current <= 0 ? buttons.length - 1 : current - 1;
+    buttons[next % buttons.length]?.focus();
+  };
+
   // Any interaction outside the menu (or Escape, scroll, resize) closes it.
   useEffect(() => {
     const close = () => onClose();
@@ -73,6 +92,8 @@ export default function CardContextMenu({ x, y, items, onClose }: CardContextMen
       className="card-context-menu"
       style={{ left: pos.left, top: pos.top }}
       role="menu"
+      tabIndex={-1}
+      onKeyDown={moveFocus}
       onContextMenu={(e) => e.preventDefault()}
     >
       {items.map((item) => {

@@ -120,6 +120,7 @@ export default function SummaryPage({ allVariants, ownedIds, lists, onShowMissin
 
   return (
     <div className="summary">
+      <h1 className="sr-only">Summary</h1>
       <section>
         <h2>My filters</h2>
         <div className="summary-grid">

@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import type { Variant } from '../types/variant';
 import { VAULT_QUALITIES } from '../hooks/useBadgeColors';
 import { VAULT_SOURCE_LABEL } from '../utils/vaultFilter';
@@ -43,13 +43,19 @@ export default function SummaryFilterForm({ initial, variants, lists, onSave, on
       return next;
     });
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onCancel();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onCancel]);
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (name.trim()) onSave(name.trim(), filters);
   };
 
   return (
-    <div className="summary-dialog">
+    <div className="summary-dialog" role="dialog" aria-modal="true" aria-label={initial ? 'Edit filter' : 'New filter'}>
       <form onSubmit={submit}>
         <label>
           Name

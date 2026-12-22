@@ -1,5 +1,5 @@
-import { memo, useState } from 'react';
-import { User, Palette, Sparkles, Package, Coins } from 'lucide-react';
+import { memo, useState, type KeyboardEvent } from 'react';
+import { MoreHorizontal, User, Palette, Sparkles, Package, Coins } from 'lucide-react';
 import type { Variant } from '../types/variant';
 import type { TabDef } from '../hooks/useTabs';
 import type { BadgeKey, UseBadgeColors } from '../hooks/useBadgeColors';
@@ -34,6 +34,21 @@ interface VariantCardProps {
   onFilterVaultQuality?: (quality: string) => void;
 }
 
+// Props that make an element work as a button, with the mouse and with
+// Enter/Space; none when there's nothing to do.
+function pressable(action: (() => void) | undefined) {
+  if (!action) return {};
+  return {
+    role: 'button',
+    tabIndex: 0,
+    onClick: action,
+    onKeyDown: (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      e.preventDefault();
+      action();
+    },
+  };
+}
 
 // Text of the Unreleased indicator. With a known release day it's either the date
 // (year only when it isn't the current one) or the calendar days still to go.
@@ -184,8 +199,7 @@ const VariantCardView = memo(function VariantCardView({
     >
       <div
         className={`card-hero ${onZoom ? 'card-hero-zoomable' : ''}`}
-        onClick={onZoom ? () => onZoom(variant) : undefined}
-        role={onZoom ? 'button' : undefined}
+        {...pressable(onZoom ? () => onZoom(variant) : undefined)}
         title={onZoom ? 'Click to enlarge' : undefined}
       >
         <img
@@ -210,6 +224,20 @@ const VariantCardView = memo(function VariantCardView({
         )}
       </div>
 
+      <button
+        type="button"
+        className="card-more"
+        aria-label={`Lists for ${variant.cardName}`}
+        aria-haspopup="menu"
+        title="Add to a list"
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setMenu({ x: r.left, y: r.bottom + 4 });
+        }}
+      >
+        <MoreHorizontal />
+      </button>
+
       <div className="card-body">
         <h3 className="card-title">
           {variant.sourceUrl ? (
@@ -230,8 +258,7 @@ const VariantCardView = memo(function VariantCardView({
           <span
             className={`chip chip-source ${filterSource ? 'chip-clickable' : ''}`}
             style={badgeStyle(badgeGet('source'))}
-            onClick={filterSource}
-            role={filterSource ? 'button' : undefined}
+            {...pressable(filterSource)}
             title={filterSource ? `Filter by source: ${variant.source}` : undefined}
           >
             {variant.source || 'Unknown'}
@@ -240,8 +267,7 @@ const VariantCardView = memo(function VariantCardView({
             <span
               className={`chip chip-rarity ${onFilterRarity ? 'chip-clickable' : ''}`}
               style={badgeStyle(badgeGet(`rarity:${variant.rarity}` as BadgeKey))}
-              onClick={onFilterRarity ? () => onFilterRarity(variant.rarity!) : undefined}
-              role={onFilterRarity ? 'button' : undefined}
+              {...pressable(onFilterRarity ? () => onFilterRarity(variant.rarity!) : undefined)}
               title={onFilterRarity ? `Filter by rarity: ${variant.rarity}` : undefined}
             >
               {variant.rarity}
@@ -259,8 +285,7 @@ const VariantCardView = memo(function VariantCardView({
                 <span
                   className={`info-value ${onFilterArtist ? 'info-value-clickable' : ''}`}
                   style={badgeStyle(badgeGet('artist'), 0.06, 0.1)}
-                  onClick={onFilterArtist ? () => onFilterArtist(artistNames[0]) : undefined}
-                  role={onFilterArtist ? 'button' : undefined}
+                  {...pressable(onFilterArtist ? () => onFilterArtist(artistNames[0]) : undefined)}
                   title={onFilterArtist ? `Filter by artist: ${artistNames[0]}` : undefined}
                 >
                   {artistNames[0]}
@@ -278,8 +303,7 @@ const VariantCardView = memo(function VariantCardView({
               <span
                 className={`info-value ${onFilterTheme ? 'info-value-clickable' : ''}`}
                 style={badgeStyle(badgeGet('theme'), 0.06, 0.1)}
-                onClick={onFilterTheme ? () => onFilterTheme(variant.variantName) : undefined}
-                role={onFilterTheme ? 'button' : undefined}
+                {...pressable(onFilterTheme ? () => onFilterTheme(variant.variantName) : undefined)}
                 title={onFilterTheme ? `Filter by theme: ${variant.variantName}` : undefined}
               >
                 {variant.variantName}
@@ -293,8 +317,7 @@ const VariantCardView = memo(function VariantCardView({
               <span
                 className={`info-value info-value-vault ${onFilterVaultQuality ? 'info-value-clickable' : ''}`}
                 style={badgeStyle(badgeGet(`vault:${variant.vaultQuality}` as BadgeKey), 0.2, 0.45)}
-                onClick={onFilterVaultQuality ? () => onFilterVaultQuality(variant.vaultQuality!) : undefined}
-                role={onFilterVaultQuality ? 'button' : undefined}
+                {...pressable(onFilterVaultQuality ? () => onFilterVaultQuality(variant.vaultQuality!) : undefined)}
                 title={onFilterVaultQuality ? `Filter by Vault quality: ${variant.vaultQuality}` : undefined}
               >
                 {variant.vaultQuality}

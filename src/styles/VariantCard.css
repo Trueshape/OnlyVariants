@@ -3,8 +3,9 @@
    cards per row. --u is the card's "1rem": 16px on a 240px wide card, with a
    floor that keeps the details readable on very small cards. */
 .variant-card {
+  position: relative;
   container-type: inline-size;
-  --u: max(0.7rem, 6.667cqw);
+  --u: max(11.2px, 6.667cqw);
   /* Same color as the page, so the area around the card art looks
      transparent. */
   background: #0f1115;
@@ -90,6 +91,42 @@
 
 .card-hero-zoomable {
   cursor: zoom-in;
+}
+
+/* The card clips its content, so the focus ring is drawn inside. */
+.variant-card [role='button']:focus-visible {
+  outline: 2px solid #8fa1f7;
+  outline-offset: -2px;
+}
+
+/* Opens the list menu; at the bottom right of the art, shown on hover or
+   keyboard focus. */
+.card-more {
+  position: absolute;
+  z-index: 3;
+  top: calc(126.65cqw - 2.2 * var(--u));
+  right: calc(0.4 * var(--u));
+  display: grid;
+  place-items: center;
+  width: calc(1.8 * var(--u));
+  height: calc(1.8 * var(--u));
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  background: rgba(15, 17, 21, 0.85);
+  border: 1px solid #3a3f4b;
+  border-radius: calc(0.4 * var(--u));
+  opacity: 0;
+}
+
+.card-more svg {
+  width: calc(1.1 * var(--u));
+  height: calc(1.1 * var(--u));
+}
+
+.variant-card:hover .card-more,
+.card-more:focus-visible {
+  opacity: 1;
 }
 
 /* Status bar and corner ribbon: flag membership in a list (or the built-in
@@ -219,7 +256,8 @@
   gap: calc(0.2 * var(--u));
   padding: calc(0.26 * var(--u)) calc(0.4 * var(--u));
   border-radius: 999px;
-  font-size: calc(0.66 * var(--u));
+  /* 10px where the two badges still fit on one line, smaller on tiny cards. */
+  font-size: max(min(10px, 4.9cqw), calc(0.66 * var(--u)));
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.01em;
@@ -272,7 +310,7 @@
 }
 
 .info-label {
-  color: #7d8493;
+  color: #8a91a0;
   flex-shrink: 0;
   white-space: nowrap;
 }
@@ -299,7 +337,7 @@
   border: 1px solid #23262e;
   border-radius: 0.5rem;
   color: #f2f3f5;
-  font-size: 0.8rem;
+  font-size: max(11px, 0.8rem);
   line-height: 1.5;
   white-space: nowrap;
   pointer-events: none;
@@ -350,6 +388,7 @@
 /* ---------- Right-click list menu ---------- */
 
 .card-context-menu {
+  outline: none;
   position: fixed;
   z-index: 1100;
   min-width: 210px;
@@ -371,7 +410,7 @@
   border-radius: 0.4rem;
   background: transparent;
   color: #dfe2e8;
-  font-size: 0.85rem;
+  font-size: max(11px, 0.85rem);
   text-align: left;
   cursor: pointer;
   transition: background 0.12s ease;

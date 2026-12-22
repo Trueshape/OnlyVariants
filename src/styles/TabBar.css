@@ -104,7 +104,7 @@
   border-radius: 0.35rem;
   background: transparent;
   color: #dfe2e8;
-  font-size: 0.85rem;
+  font-size: max(11px, 0.85rem);
   text-align: left;
   cursor: pointer;
 }
@@ -122,6 +122,6 @@
 
 .tab-menu-empty {
   padding: 0.4rem 0.55rem;
-  font-size: 0.8rem;
-  color: #6b7280;
+  font-size: max(11px, 0.8rem);
+  color: #8a91a0;
 }

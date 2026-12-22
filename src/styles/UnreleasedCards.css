@@ -66,7 +66,7 @@
   border: 2px solid #2c303a;
   border-radius: 0.5rem;
   color: #9aa0ab;
-  font-size: 0.9rem;
+  font-size: max(11px, 0.9rem);
   font-weight: 600;
   font-family: inherit;
   line-height: normal;
@@ -102,7 +102,7 @@
 }
 
 .search-input::placeholder {
-  color: #565c69;
+  color: #8a91a0;
 }
 
 .timeline {
@@ -163,7 +163,7 @@
 }
 
 .timeline-day-label {
-  font-size: 0.85rem;
+  font-size: max(11px, 0.85rem);
   font-weight: 600;
   color: #9aa0ab;
   text-transform: capitalize;

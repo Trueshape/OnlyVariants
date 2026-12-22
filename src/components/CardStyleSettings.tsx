@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import type { Variant } from '../types/variant';
 import type { TabDef } from '../hooks/useTabs';
@@ -12,6 +12,7 @@ import {
   RIBBON_SIZE_MIN,
   type CardFrame,
 } from '../hooks/useCardFrame';
+import { usePressOutside } from '../hooks/usePressOutside';
 import CardStylePreview from './CardStylePreview';
 import '../styles/CardStyleSettings.css';
 
@@ -174,6 +175,17 @@ function StatusRowEditor({ rowKey, label, allTabs, statusStyles, onInteract }: S
   const style = statusStyles.get(rowKey);
   const customized = statusStyles.isCustomized(rowKey);
 
+  const showOnRef = useRef<HTMLDetailsElement | null>(null);
+  const [showOnOpen, setShowOnOpen] = useState(false);
+  const closeShowOn = useCallback(() => setShowOnOpen(false), [setShowOnOpen]);
+  usePressOutside(showOnRef, closeShowOn, showOnOpen);
+  useEffect(() => {
+    if (!showOnOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeShowOn();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showOnOpen, closeShowOn]);
+
   const shownOn = allTabs.filter((t) => !style.hiddenOnTabs.includes(t.id));
 
   const update = (patch: Partial<StatusStyle>) => {
@@ -250,7 +262,12 @@ function StatusRowEditor({ rowKey, label, allTabs, statusStyles, onInteract }: S
       </div>
 
       <div className="css-cell css-hide-cell">
-        <details className="css-hide-details">
+        <details
+          ref={showOnRef}
+          className="css-hide-details"
+          open={showOnOpen}
+          onToggle={(e) => setShowOnOpen(e.currentTarget.open)}
+        >
           <summary>
             {shownOn.length === allTabs.length ? 'All tabs' : shownOn.length === 1 ? shownOn[0].name : `${shownOn.length} tabs`}
           </summary>

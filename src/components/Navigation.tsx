@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Layers, Clock, BarChart3, EyeOff, Eye, Settings } from 'lucide-react';
 import type { UseBadgeColors } from '../hooks/useBadgeColors';
+import { readableColor } from '../utils/color';
 import '../styles/Navigation.css';
 
 interface NavigationProps {
@@ -57,13 +58,13 @@ export default function Navigation({ stats, hideCardDetails, onToggleHideCardDet
                 >
                   Wishlist:{' '}
                   {stats.wishlistCost.gold > 0 && (
-                    <strong style={{ color: badgeColors.get('price:gold') }}>
+                    <strong style={{ color: readableColor(badgeColors.get('price:gold')) }}>
                       {stats.wishlistCost.gold.toLocaleString()} Gold
                     </strong>
                   )}
                   {stats.wishlistCost.gold > 0 && stats.wishlistCost.token > 0 && ' + '}
                   {stats.wishlistCost.token > 0 && (
-                    <strong style={{ color: badgeColors.get('price:token') }}>
+                    <strong style={{ color: readableColor(badgeColors.get('price:token')) }}>
                       {stats.wishlistCost.token.toLocaleString()} Tokens
                     </strong>
                   )}

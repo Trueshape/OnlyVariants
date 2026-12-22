@@ -78,12 +78,13 @@ export default function VariantsFilterBar({
       <div className="filter-bar">
         <div className="filter-bar-grid">
           <div className="filter-field filter-search">
-            <label>Search variant or card</label>
+            <label htmlFor="list-search">Search variant or card</label>
             <div className="search-bar">
               <Search size={16} />
               <input
+                id="list-search"
                 type="text"
-                placeholder="e.g. Spider-Man, Dan Hipp..."
+                placeholder="Search..."
                 value={searchQuery}
                 onChange={(e) => onSearchQueryChange(e.target.value)}
                 className="search-input"
@@ -161,8 +162,8 @@ export default function VariantsFilterBar({
           </div>
 
           <div className="filter-field">
-            <label>Sort by</label>
-            <select value={sortBy} onChange={(e) => onSortByChange(e.target.value as SortOption)}>
+            <label htmlFor="list-sort">Sort by</label>
+            <select id="list-sort" value={sortBy} onChange={(e) => onSortByChange(e.target.value as SortOption)}>
               <option value="name-asc">Card Name (A-Z)</option>
               <option value="name-desc">Card Name (Z-A)</option>
               <option value="date-newest">Release Date (newest)</option>

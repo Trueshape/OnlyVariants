@@ -14,7 +14,7 @@
 /* Table on the left, live preview of one card on the right. */
 .css-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(220px, 28vw, 380px);
+  grid-template-columns: minmax(0, 1fr) clamp(13.75rem, 28vw, 23.75rem);
   gap: 1.5rem;
   align-items: start;
 }
@@ -31,7 +31,7 @@
   gap: 0.5rem;
   margin-bottom: 0.75rem;
   color: #7d8493;
-  font-size: 0.8rem;
+  font-size: max(11px, 0.8rem);
   font-weight: 700;
 }
 
@@ -39,16 +39,19 @@
   min-width: 0;
 }
 
-/* Only a sample: no hover lift, no right-click list menu. */
+/* Only a sample: no hover lift, no list menu. */
 .css-live-preview-card {
   pointer-events: none;
+}
+
+.css-live-preview-card .card-more {
+  display: none;
 }
 
 .css-table {
   background: #161920;
   border: 1px solid #23262e;
   border-radius: 0.75rem;
-  overflow: hidden;
   /* As tall as the live preview: the rows share the extra height. */
   align-self: stretch;
   display: flex;
@@ -61,7 +64,7 @@
 
 .css-row {
   display: grid;
-  grid-template-columns: 0.9fr 1.1fr 2.6fr 1fr 30px;
+  grid-template-columns: 0.9fr 1.1fr 2.6fr 1fr 1.875rem;
   gap: 1rem;
   align-items: center;
   padding: 0.85rem 1.1rem;
@@ -74,17 +77,18 @@
 
 .css-row-head {
   color: #7d8493;
-  font-size: 0.7rem;
+  font-size: max(11px, 0.7rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   background: #14161c;
+  border-radius: 0.7rem 0.7rem 0 0;
 }
 
 .css-label {
   color: #dfe2e8;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: max(11px, 0.9rem);
 }
 
 .css-cell {
@@ -99,7 +103,7 @@
   align-items: center;
   gap: 0.4rem;
   color: #c8ccd4;
-  font-size: 0.8rem;
+  font-size: max(11px, 0.8rem);
   cursor: pointer;
   user-select: none;
 }
@@ -110,8 +114,8 @@
 }
 
 .css-color-input {
-  width: 34px;
-  height: 30px;
+  width: 2.125rem;
+  height: 1.875rem;
   padding: 0;
   border: 1px solid #2c303a;
   border-radius: 0.4rem;
@@ -125,18 +129,18 @@
 }
 
 .css-style-select {
-  height: 30px;
+  height: 1.875rem;
   background: #1c1f26;
   border: 1px solid #2c303a;
   color: #dfe2e8;
   border-radius: 0.4rem;
   padding: 0 0.5rem;
-  font-size: 0.8rem;
+  font-size: max(11px, 0.8rem);
   cursor: pointer;
 }
 
 .css-opacity-slider {
-  width: 90px;
+  width: 5.625rem;
   accent-color: #667eea;
   cursor: pointer;
 }
@@ -148,7 +152,7 @@
 
 .css-opacity-value {
   color: #7d8493;
-  font-size: 0.75rem;
+  font-size: max(11px, 0.75rem);
   min-width: 2.4em;
 }
 
@@ -160,7 +164,7 @@
   list-style: none;
   cursor: pointer;
   color: #9aa0ab;
-  font-size: 0.78rem;
+  font-size: max(11px, 0.78rem);
   padding: 0.35rem 0.6rem;
   border: 1px solid #2c303a;
   border-radius: 0.4rem;
@@ -200,7 +204,7 @@
   align-items: center;
   gap: 0.4rem;
   color: #dfe2e8;
-  font-size: 0.8rem;
+  font-size: max(11px, 0.8rem);
   cursor: pointer;
   user-select: none;
   white-space: nowrap;
@@ -274,7 +278,7 @@
   border: 1px solid #2c303a;
   border-radius: 999px;
   font: inherit;
-  font-size: 0.75rem;
+  font-size: max(11px, 0.75rem);
   color: #dfe2e8;
   cursor: pointer;
 }

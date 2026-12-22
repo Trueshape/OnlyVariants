@@ -43,9 +43,8 @@ body {
   justify-content: center;
   min-height: 100vh;
   font-size: 1.25rem;
-  color: #7f8c8d;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: #0f1115;
+  color: #f2f3f5;
 }
 
 .load-error {
@@ -65,7 +64,7 @@ body {
 }
 
 .load-error code {
-  background: rgba(0, 0, 0, 0.25);
+  background: #1c1f26;
   padding: 0.1rem 0.35rem;
   border-radius: 0.25rem;
 }
@@ -75,9 +74,9 @@ body {
   padding: 0.5rem 1.4rem;
   font: inherit;
   font-weight: 600;
-  color: #4a2f8a;
-  background: #fff;
-  border: 0;
+  color: #dfe2e8;
+  background: #1c1f26;
+  border: 1px solid #2c303a;
   border-radius: 0.4rem;
   cursor: pointer;
 }

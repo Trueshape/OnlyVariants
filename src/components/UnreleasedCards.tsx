@@ -97,12 +97,14 @@ export default function UnreleasedCards({ allVariants, ownedIds }: UnreleasedCar
 
   return (
     <div className="unreleased-container">
+      <h1 className="sr-only">Upcoming</h1>
       <div className="unreleased-controls">
         <div className="search-bar">
           <Search size={20} />
           <input
             type="text"
             placeholder="Search unreleased variants..."
+            aria-label="Search unreleased variants"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="search-input"

@@ -116,7 +116,7 @@
   background: #161920;
   border: 1px solid #23262e;
   border-radius: 1cqw;
-  font-size: 1.2cqw;
+  font-size: max(11px, 1.2cqw);
   color: #f2f3f5;
 }
 
@@ -155,13 +155,13 @@
 }
 
 .summary-label {
-  font-size: 1.2cqw;
+  font-size: max(11px, 1.2cqw);
   font-weight: 700;
 }
 
 .summary-count {
   grid-row: 2;
-  font-size: 1cqw;
+  font-size: max(11px, 1cqw);
   color: #7d8493;
 }
 

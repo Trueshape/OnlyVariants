@@ -237,6 +237,7 @@ export default function VariantsList({
 
   return (
     <div className="variants-list-container">
+      <h1 className="sr-only">{activeTab.name}</h1>
       <TabBar
         tabs={tabs.tabs}
         activeId={activeTab.id}
@@ -305,7 +306,16 @@ export default function VariantsList({
           ))
         ) : (
           <div className="empty-state">
-            <p>No variants found</p>
+            {view.hasActiveFilters && activeTabTotal > 0 ? (
+              <>
+                <p>No cards match these filters.</p>
+                <button type="button" className="clear-filters" onClick={view.clearFilters}>
+                  Clear filters
+                </button>
+              </>
+            ) : (
+              <p>{activeTab.listKey ? 'This list is empty. Right-click a card to add it.' : 'No cards here.'}</p>
+            )}
           </div>
         )}
       </div>
