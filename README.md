@@ -127,6 +127,7 @@ Tutto lo stato utente vive nel browser (nulla sul server).
 | `marvelSnapCustomList` | lista della tab "Bronze Age" |
 | `marvelSnapFavorites` / `marvelSnapDisliked` | liste con indicatore sulla card |
 | `marvelSnapList:<id>` | una lista per ogni tab creata dall'utente |
+| `marvelSnapLatestSeen` | fin dove hai visto le carte della pagina Latest |
 | `marvelSnapListView` | tab attiva + filtri + ordinamento della pagina principale |
 | `marvelSnapCardColumns` | carte per riga, valore separato per modalità normale e "hide details" (`{normal,compact}`) |
 | `marvelSnapStatusStyles` | bordo/indicatore/hide-on per stato, impostati da `/settings` |

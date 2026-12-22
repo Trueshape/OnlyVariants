@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePressOutside } from '../hooks/usePressOutside';
-import { Heart, Star, Bookmark, ThumbsDown, ExternalLink, Check } from 'lucide-react';
+import { ExternalLink, Check } from 'lucide-react';
+import { LIST_ICONS } from '../hooks/useListActions';
 
 export interface CardContextMenuItem {
   key: string;
@@ -23,10 +24,7 @@ interface CardContextMenuProps {
 }
 
 const ICONS = {
-  wishlist: Heart,
-  favorites: Star,
-  list: Bookmark,
-  disliked: ThumbsDown,
+  ...LIST_ICONS,
   external: ExternalLink,
 } as const;
 

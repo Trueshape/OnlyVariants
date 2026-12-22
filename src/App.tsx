@@ -5,6 +5,7 @@ import ScrollToTop from './components/ScrollToTop';
 import UndoToast from './components/UndoToast';
 import VariantsList from './components/VariantsList';
 import UnreleasedCards from './components/UnreleasedCards';
+import LatestPage from './components/LatestPage';
 import SettingsPage from './components/SettingsPage';
 import SummaryPage, { type SummaryFilters } from './components/SummaryPage';
 import { useTabHistory } from './hooks/useTabHistory';
@@ -14,6 +15,7 @@ import { useStatusStyles } from './hooks/useStatusStyles';
 import { useBadgeColors } from './hooks/useBadgeColors';
 import { useCardColumns } from './hooks/useCardColumns';
 import { useCardFrame } from './hooks/useCardFrame';
+import { useLatest } from './hooks/useLatest';
 import { useVariantsData } from './hooks/useVariantsData';
 import { CardConfigProvider } from './contexts/CardConfigContext';
 import { getVariantPrice } from './utils/tierPrices';
@@ -124,6 +126,7 @@ function App() {
     localStorage.setItem('marvelSnapHideCardDetails', hideCardDetails ? '1' : '0');
   }, [hideCardDetails]);
 
+  const latest = useLatest(allVariants);
   const missingCount = allVariants.length - ownedIds.size;
 
   return (
@@ -159,6 +162,7 @@ function App() {
           onToggleHideCardDetails={() => setHideCardDetails((v) => !v)}
           onRequestTab={setActiveTabId}
           badgeColors={badgeColors}
+          latest={latest}
         />
         <main>
           {loadError ? (
@@ -194,6 +198,10 @@ function App() {
                       setActiveTabId={selectTab}
                     />
                   }
+                />
+                <Route
+                  path="/latest"
+                  element={<LatestPage cards={latest.cards} ownedIds={ownedIds} onSeen={latest.markSeen} />}
                 />
                 <Route
                   path="/unreleased"

@@ -1,0 +1,55 @@
+/* Card and buttons share the row's height. */
+.latest-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.latest-card .variant-card {
+  flex: 1;
+  height: auto;
+}
+
+/* The buttons take the place of the card's own list menu. */
+.latest-card .card-more {
+  display: none;
+}
+
+.latest-lists {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.latest-list {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  padding: 0.45rem 0;
+  background: #1a1d24;
+  border: 1px solid #2c303a;
+  border-radius: 0.5rem;
+  color: #9aa0ab;
+  cursor: pointer;
+}
+
+.latest-list:hover:not(:disabled) {
+  border-color: #5a6070;
+  color: #f2f3f5;
+}
+
+.latest-list[aria-pressed='true'] {
+  background: #262a34;
+  border-color: #5a6070;
+}
+
+.latest-list:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.latest-list svg {
+  width: 1.1rem;
+  height: 1.1rem;
+}

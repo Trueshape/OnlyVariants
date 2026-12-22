@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Layers, Clock, BarChart3, EyeOff, Eye, Settings } from 'lucide-react';
+import { Sparkles, Layers, Clock, BarChart3, EyeOff, Eye, Settings } from 'lucide-react';
 import type { UseBadgeColors } from '../hooks/useBadgeColors';
 import { readableColor } from '../utils/color';
 import '../styles/Navigation.css';
@@ -16,9 +16,11 @@ interface NavigationProps {
   /** Jump to a specific tab on the main list page (used by the "VARIANTS" logo -> Wishlist). */
   onRequestTab: (tabId: string) => void;
   badgeColors: UseBadgeColors;
+  /** How many cards the last update brought, and whether they're still to be seen. */
+  latest: { batch: number; hasNew: boolean };
 }
 
-export default function Navigation({ stats, hideCardDetails, onToggleHideCardDetails, onRequestTab, badgeColors }: NavigationProps) {
+export default function Navigation({ stats, hideCardDetails, onToggleHideCardDetails, onRequestTab, badgeColors, latest }: NavigationProps) {
   const location = useLocation();
 
   return (
@@ -100,6 +102,17 @@ export default function Navigation({ stats, hideCardDetails, onToggleHideCardDet
             >
               <BarChart3 size={18} />
               <span>Summary</span>
+            </Link>
+          </li>
+          <li>
+            <Link
+              to="/latest"
+              className={`nav-link ${location.pathname === '/latest' ? 'active' : ''} ${latest.hasNew ? 'nav-link-new' : ''}`}
+              title={latest.hasNew ? 'New cards to see' : undefined}
+            >
+              <Sparkles size={18} />
+              <span>Latest</span>
+              {latest.batch > 0 && <span className="nav-count">{latest.batch}</span>}
             </Link>
           </li>
           <li>

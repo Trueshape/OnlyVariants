@@ -5,7 +5,7 @@ import type { TabDef } from '../hooks/useTabs';
 import type { BadgeKey, UseBadgeColors } from '../hooks/useBadgeColors';
 import type { StatusStyle, UseStatusStyles } from '../hooks/useStatusStyles';
 import { useCardConfig } from '../hooks/useCardConfig';
-import { offerUndo } from './undoStore';
+import { useListActions } from '../hooks/useListActions';
 import ArtistMore from './ArtistMore';
 import CardContextMenu, { type CardContextMenuItem } from './CardContextMenu';
 import { CARD_PLACEHOLDER } from '../utils/placeholder';
@@ -367,32 +367,7 @@ function CardMenu({
   y: number;
   onClose: () => void;
 }) {
-  const { listTabs, listStore } = useCardConfig();
-  const id = variant.id;
-
-  const iconFor = (tab: TabDef): CardContextMenuItem['icon'] =>
-    tab.kind === 'wishlist' ? 'wishlist' : tab.role === 'favorites' ? 'favorites' : tab.role === 'disliked' ? 'disliked' : 'list';
-
-  const menuItems: CardContextMenuItem[] = listTabs
-    .filter((tab) => !!tab.listKey)
-    .map((tab) => {
-      const list = listStore.list(tab.listKey as string);
-      const checked = list.has(id);
-      return {
-        key: tab.id,
-        label: tab.name,
-        icon: iconFor(tab),
-        checked,
-        // Owned cards can't be wishlisted - but if one already is (added
-        // before being obtained), still allow removing it.
-        disabled: tab.kind === 'wishlist' && isOwned && !checked,
-        onSelect: () => {
-          if (!checked) return list.add(id);
-          list.remove(id);
-          offerUndo({ message: `${variant.cardName} removed from ${tab.name}`, run: () => list.add(id) });
-        },
-      };
-    });
+  const menuItems: CardContextMenuItem[] = useListActions(variant, isOwned);
   if (variant.sourceUrl) {
     menuItems.push({
       key: 'external',
