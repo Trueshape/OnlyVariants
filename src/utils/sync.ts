@@ -102,22 +102,28 @@ export async function sync(): Promise<boolean> {
   const base = Object.keys(remote).length ? readBase() : {};
   const next: Data = {};
   const upload: Record<string, string | null> = {};
-  let changedHere = false;
 
   for (const key of new Set([...Object.keys(local), ...Object.keys(remote)])) {
     const value = mergeValue(base[key], local[key], remote[key]);
     if (value !== undefined) next[key] = value;
     if (value !== remote[key]) upload[key] = value ?? null;
-    if (value !== local[key]) {
-      changedHere = true;
-      if (value === undefined) localStorage.removeItem(key);
-      else localStorage.setItem(key, value);
-    }
   }
 
   if (Object.keys(upload).length) {
     const saved = await fetch(API(), { method: 'PUT', headers, body: JSON.stringify({ data: upload }) });
     if (!saved.ok) throw new Error(`Sync couldn't save (${saved.status}).`);
+  }
+
+  // Only now touch this device, all at once: a failed upload changes nothing
+  // here, and what changed during the upload is merged in, not overwritten.
+  let changedHere = false;
+  const now = readLocal();
+  for (const key of new Set([...Object.keys(local), ...Object.keys(remote)])) {
+    const value = mergeValue(local[key], now[key], next[key]);
+    if (value === now[key]) continue;
+    changedHere = true;
+    if (value === undefined) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
   }
   localStorage.setItem(BASE_KEY, JSON.stringify(next));
   return changedHere;

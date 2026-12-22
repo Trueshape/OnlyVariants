@@ -45,4 +45,45 @@ describe('sync', () => {
     expect(localStorage.getItem('marvelSnapWishlist')).toBe(list('a'));
     expect(JSON.parse(String(fetch.mock.calls[1][1]!.body)).data.marvelSnapWishlist).toBe(list('a'));
   });
+
+  describe('with a change on both sides', () => {
+    const wishlist = 'marvelSnapWishlist';
+    const details = 'marvelSnapHideCardDetails';
+    let online: Record<string, string>;
+    // What happens while the upload is on its way.
+    let duringUpload: () => Response | void;
+
+    beforeEach(() => {
+      online = { [wishlist]: list('a', 'b'), [details]: '0' };
+      duringUpload = () => {};
+      localStorage.setItem('marvelSnapSyncBase', JSON.stringify({ [wishlist]: list('a'), [details]: '0' }));
+      localStorage.setItem(wishlist, list('a'));
+      localStorage.setItem(details, '1');
+      vi.stubGlobal('fetch', async (_url: string, init?: RequestInit) => {
+        if (init?.method !== 'PUT') return new Response(JSON.stringify({ data: online }));
+        const failed = duringUpload();
+        if (failed) return failed;
+        online = { ...online, ...JSON.parse(String(init.body)).data };
+        return new Response('{}');
+      });
+    });
+
+    it('asks for a reload once a failed upload goes through', async () => {
+      duringUpload = () => new Response('', { status: 502 });
+      await expect(sync()).rejects.toThrow();
+      expect(localStorage.getItem(wishlist)).toBe(list('a'));
+      duringUpload = () => {};
+      expect(await sync()).toBe(true);
+      expect(localStorage.getItem(wishlist)).toBe(list('a', 'b'));
+    });
+
+    it('keeps a card added during the upload', async () => {
+      duringUpload = () => localStorage.setItem(wishlist, list('a', 'c'));
+      expect(await sync()).toBe(true);
+      expect(localStorage.getItem(wishlist)).toBe(list('a', 'b', 'c'));
+      duringUpload = () => {};
+      await sync();
+      expect(online[wishlist]).toBe(list('a', 'b', 'c'));
+    });
+  });
 });

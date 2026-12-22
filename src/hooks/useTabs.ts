@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 // A tab is either a computed "view" (All / Owned / Unowned - no stored data)
 // or a "list" the user adds cards to (persisted under `listKey`). 'wishlist'
@@ -104,6 +104,15 @@ function load(): TabDef[] {
   }
 }
 
+function save(tabs: TabDef[]): boolean {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tabs));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export interface UseTabs {
   tabs: TabDef[];
   /** localStorage keys of every list-bearing tab (for useListStore). */
@@ -119,15 +128,30 @@ export interface UseTabs {
 }
 
 export function useTabs(): UseTabs {
-  const [tabs, setTabs] = useState<TabDef[]>(load);
+  const [tabs, setTabs] = useState<TabDef[]>(() => {
+    const loaded = load();
+    save(loaded);
+    return loaded;
+  });
+  // The tabs, only while the browser refuses to save them.
+  const unsaved = useRef<TabDef[] | null>(null);
 
+  // Starts from what is stored, not from this page's copy: another browser tab
+  // or a sync may have changed the tabs since they were read.
+  const update = useCallback((fn: (current: TabDef[]) => TabDef[]) => {
+    const next = fn(unsaved.current ?? load());
+    unsaved.current = save(next) ? null : next;
+    setTabs(next);
+  }, []);
+
+  // Show what another browser tab changes.
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(tabs));
-    } catch {
-      // ignore write failures
-    }
-  }, [tabs]);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY) setTabs(load());
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   const canRename = useCallback((id: string) => !PINNED_IDS.has(id), []);
   const canDelete = useCallback((id: string) => !PINNED_IDS.has(id), []);
@@ -135,26 +159,26 @@ export function useTabs(): UseTabs {
   const rename = useCallback((id: string, name: string) => {
     const trimmed = name.trim();
     if (!trimmed) return;
-    setTabs((prev) => prev.map((t) => (t.id === id && !PINNED_IDS.has(id) ? { ...t, name: trimmed } : t)));
-  }, []);
+    update((prev) => prev.map((t) => (t.id === id && !PINNED_IDS.has(id) ? { ...t, name: trimmed } : t)));
+  }, [update]);
 
   const move = useCallback((id: string, beforeId: string | null) => {
-    setTabs((prev) => reorderTabs(prev, id, beforeId));
-  }, []);
+    update((prev) => reorderTabs(prev, id, beforeId));
+  }, [update]);
 
   const addList = useCallback((name: string) => {
     const id = `u${Date.now().toString(36)}`;
-    setTabs((prev) => [
+    update((prev) => [
       ...prev,
       { id, name: name.trim() || 'New list', kind: 'list', listKey: `marvelSnapList:${id}` },
     ]);
     return id;
-  }, []);
+  }, [update]);
 
   const remove = useCallback((id: string) => {
     if (PINNED_IDS.has(id)) return;
-    setTabs((prev) => prev.filter((t) => t.id !== id));
-  }, []);
+    update((prev) => prev.filter((t) => t.id !== id));
+  }, [update]);
 
   const listKeys = useMemo(
     () => tabs.filter((t) => t.listKey).map((t) => t.listKey as string),

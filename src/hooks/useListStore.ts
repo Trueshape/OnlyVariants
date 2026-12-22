@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 export interface ListHandle {
   has: (id: string) => boolean;
@@ -63,23 +63,39 @@ export function useListStore(initialKeys: string[]): ListStore {
     return m;
   });
 
+  // Lists the browser refused to save (quota, private mode): they live here.
+  const unsaved = useRef(new Map<string, string[]>());
+
+  // Starts from what is stored, not from this page's copy: another browser tab
+  // or a sync may have changed the list since it was read.
   const mutate = useCallback((key: string, fn: (s: Set<string>) => void) => {
-    setMap((prev) => {
-      const set = new Set(prev.get(key)?.set ?? []);
-      fn(set);
-      const ids = [...set];
-      try {
-        localStorage.setItem(key, JSON.stringify(ids));
-      } catch {
-        // quota exceeded / private mode - keep working in memory
-      }
-      const next = new Map(prev);
-      next.set(key, { set, ids });
-      return next;
-    });
+    const set = new Set(unsaved.current.get(key) ?? readIds(key));
+    fn(set);
+    const ids = [...set];
+    try {
+      localStorage.setItem(key, JSON.stringify(ids));
+      unsaved.current.delete(key);
+    } catch {
+      unsaved.current.set(key, ids);
+    }
+    setMap((prev) => new Map(prev).set(key, { set, ids }));
+  }, []);
+
+  // Show what another browser tab changes.
+  useEffect(() => {
+    const onStorage = ({ key }: StorageEvent) => {
+      if (!key) return;
+      const ids = readIds(key);
+      setMap((prev) =>
+        prev.has(key) || key.startsWith('marvelSnapList:') ? new Map(prev).set(key, { set: new Set(ids), ids }) : prev
+      );
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
   const destroy = useCallback((key: string) => {
+    unsaved.current.delete(key);
     try {
       localStorage.removeItem(key);
     } catch {
