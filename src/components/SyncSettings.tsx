@@ -1,5 +1,6 @@
 import { useState, useSyncExternalStore } from 'react';
 import { getSyncPassword, getSyncProblem, setSyncPassword, subscribeSyncProblem, sync } from '../utils/sync';
+import { logError, logEvent } from '../utils/log';
 
 /** Turns syncing on for this device with the owner's password. */
 export default function SyncSettings() {
@@ -14,10 +15,12 @@ export default function SyncSettings() {
     setMessage('Connecting…');
     try {
       if (await sync()) window.location.reload();
+      logEvent('Sync turned on');
       setConnected(true);
       setPassword('');
       setMessage('');
     } catch (err) {
+      logError('Sync', err);
       setSyncPassword('');
       setMessage(err instanceof Error ? err.message : String(err));
     }
@@ -26,6 +29,7 @@ export default function SyncSettings() {
   const disconnect = () => {
     setSyncPassword('');
     setConnected(false);
+    logEvent('Sync turned off');
   };
 
   return (

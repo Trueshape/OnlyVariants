@@ -1,6 +1,7 @@
 // Keeps lists, settings and owned cards the same on the PC and the online site.
 import { isBackupKey } from './listBackup';
 import { DEFAULT_TABS } from '../hooks/useTabs';
+import { logError, logEvent } from './log';
 
 const PASSWORD_KEY = 'marvelSnapSyncPassword';
 // What both sides held after the last sync: tells apart "changed here" from
@@ -124,6 +125,7 @@ export async function sync(attempt = 1): Promise<boolean> {
     // Another device saved in the meantime: start again from what it wrote.
     if (saved.status === 409 && attempt < 4) return sync(attempt + 1);
     if (!saved.ok) throw new Error(`Sync couldn't save (${saved.status}).`);
+    logEvent('Sync: changes sent');
   }
 
   // Only now touch this device, all at once: a failed upload changes nothing
@@ -138,6 +140,7 @@ export async function sync(attempt = 1): Promise<boolean> {
     else localStorage.setItem(key, value);
   }
   localStorage.setItem(BASE_KEY, JSON.stringify(next));
+  if (changedHere) logEvent('Sync: changes received');
   return changedHere;
 }
 
@@ -145,6 +148,8 @@ export async function sync(attempt = 1): Promise<boolean> {
 let problem = '';
 const listeners = new Set<() => void>();
 const setProblem = (next: string) => {
+  if (next && next !== problem) logError('Sync', next);
+  if (!next && problem) logEvent('Sync works again');
   problem = next;
   listeners.forEach((l) => l());
 };

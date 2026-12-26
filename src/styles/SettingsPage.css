@@ -93,3 +93,17 @@
   font: inherit;
   color: #f2f3f5;
 }
+
+.settings-log {
+  height: 16rem;
+  overflow: auto;
+  margin: 0 0 1rem 0;
+  padding: 0.75rem;
+  background: #0f1115;
+  border: 1px solid #2c303a;
+  border-radius: 0.5rem;
+  color: #dfe2e8;
+  font-size: max(11px, 0.8rem);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

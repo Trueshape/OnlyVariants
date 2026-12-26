@@ -115,6 +115,7 @@ Le tab sono personalizzabili e salvate in `localStorage`:
 - **Badge colors**: un colore per ciascun badge della card (Source, un colore
   per ogni livello di Rarity - Rare/Super Rare/Ultimate/Spotlight -, Artist,
   Theme, Vault Quality, Price, Bundle).
+- **Log**: eventi ed errori di questo browser, in diretta (`src/utils/log.ts`).
 
 ## Persistenza (localStorage)
 

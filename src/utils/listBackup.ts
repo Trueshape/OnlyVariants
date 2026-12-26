@@ -1,3 +1,5 @@
+import { logEvent } from './log';
+
 // Export / import of the user-curated state (lists, tabs, view settings).
 // The owned-cards cache and the bulk variants cache are deliberately left
 // out - those are regenerated locally, not personal choices.
@@ -53,6 +55,7 @@ export function exportLists(): void {
   a.href = url;
   a.download = `onlyvariants-lists-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
+  logEvent('Lists exported');
   URL.revokeObjectURL(url);
 }
 
@@ -99,5 +102,6 @@ export async function importLists(file: File): Promise<void> {
     throw err;
   }
 
+  logEvent('Lists imported from a file');
   location.reload();
 }

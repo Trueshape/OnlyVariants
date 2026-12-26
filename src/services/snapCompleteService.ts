@@ -1,4 +1,5 @@
 import type { Variant } from '../types/variant';
+import { logError, logEvent } from '../utils/log';
 
 const VARIANTS_CACHE_KEY = 'marvelSnapVariants';
 const VARIANTS_VERSION_KEY = 'marvelSnapVariantsVersion';
@@ -88,6 +89,7 @@ export const snapCompleteService = {
           // Caching is best-effort — never let it block returning fresh data
           writeCachedVariants(variants, meta.version);
           console.log(`✅ Loaded ${variants.length} variants (version ${meta.version})`);
+          logEvent(`New card data: ${variants.length} variants`);
           return variants;
         }
       }
@@ -106,9 +108,11 @@ export const snapCompleteService = {
       // no longer matches the (now unreachable) meta file.
       const stale = readCachedAnyVariants();
       if (stale) {
+        logError('Card data', error);
         console.warn('⚠️  Could not reach the variant data, using the last cached copy:', error);
         return stale;
       }
+      logError('Card data', error);
       console.error('❌ Could not load variant data and no cache is available:', error);
       throw error instanceof Error ? error : new Error('Failed to load variant data');
     }

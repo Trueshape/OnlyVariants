@@ -3,6 +3,7 @@ import type { Variant } from '../types/variant';
 import type { TabDef } from './useTabs';
 import { useCardConfig } from './useCardConfig';
 import { offerUndo } from '../components/undoStore';
+import { logEvent } from '../utils/log';
 
 export const LIST_ICONS = {
   wishlist: Heart,
@@ -32,6 +33,7 @@ export function useListActions(variant: Variant, isOwned: boolean) {
         // before being obtained), still allow removing it.
         disabled: tab.kind === 'wishlist' && isOwned && !checked,
         onSelect: () => {
+          logEvent(`${variant.cardName} ${checked ? 'removed from' : 'added to'} ${tab.name}`);
           if (!checked) return list.add(id);
           list.remove(id);
           offerUndo({ message: `${variant.cardName} removed from ${tab.name}`, run: () => list.add(id) });

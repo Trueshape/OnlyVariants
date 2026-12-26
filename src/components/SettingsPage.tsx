@@ -9,6 +9,8 @@ import { exportLists, importLists } from '../utils/listBackup';
 import SyncSettings from './SyncSettings';
 import CardStyleSettings from './CardStyleSettings';
 import BadgeColorSettings from './BadgeColorSettings';
+import LogSettings from './LogSettings';
+import { logError } from '../utils/log';
 import '../styles/SettingsPage.css';
 
 interface SettingsPageProps {
@@ -40,6 +42,7 @@ export default function SettingsPage({
     try {
       await importLists(file);
     } catch (err) {
+      logError('Import', err);
       window.alert(`Import failed: ${err instanceof Error ? err.message : err}`);
     }
   };
@@ -87,6 +90,10 @@ export default function SettingsPage({
 
       <section className="settings-section">
         <BadgeColorSettings badgeColors={badgeColors} />
+      </section>
+
+      <section className="settings-section">
+        <LogSettings />
       </section>
     </div>
   );

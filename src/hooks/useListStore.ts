@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { logError } from '../utils/log';
 
 export interface ListHandle {
   has: (id: string) => boolean;
@@ -75,7 +76,8 @@ export function useListStore(initialKeys: string[]): ListStore {
     try {
       localStorage.setItem(key, JSON.stringify(ids));
       unsaved.current.delete(key);
-    } catch {
+    } catch (error) {
+      logError('List not saved', error);
       unsaved.current.set(key, ids);
     }
     setMap((prev) => new Map(prev).set(key, { set, ids }));
